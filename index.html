@@ -59,7 +59,7 @@ small,.mute{color:var(--mute)}
 .msg{font-weight:700;margin-top:12px;min-height:1.5em}
 @media(max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.machine{order:-1}}
 </style>
-<section class="hero">
+<section class="hero" id="tombola">
  <div class="wrap">
   <div>
    <h1>Ugens madtombola</h1>
@@ -141,7 +141,7 @@ small,.mute{color:var(--mute)}
 .note a{color:var(--sun)}
 </style>
 <section class="wrap shop" id="indkob">
- <div>
+ <div id="liste">
   <div class="head"><h2>Indkøbsliste</h2><div class="ctl"><button class="ghost" id="copy">Kopiér liste</button><button class="ghost" id="clr">Nulstil flueben</button></div></div>
   <div id="list"></div>
  </div>
@@ -172,6 +172,23 @@ small,.mute{color:var(--mute)}
 </section>
 
 <style>
+.tabs{display:none}
+@media(max-width:600px){
+ body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
+ .tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:9;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -6px 20px rgba(0,0,0,.08)}
+ .tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:60px;font-size:12px;font-weight:700;color:var(--mute);text-decoration:none;position:relative}
+ .tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+ .tabs a.on{color:var(--tom)}
+ .tabs a.on::before{content:"";position:absolute;top:0;left:22%;right:22%;height:3px;border-radius:0 0 3px 3px;background:var(--tom)}
+ .tabs b{position:absolute;top:6px;left:calc(50% + 6px);background:var(--tom);color:#fff;font-size:11px;line-height:18px;min-width:18px;padding:0 5px;border-radius:9px}
+ .tabs b:empty{display:none}
+ body.tabbed #tombola,body.tabbed #uge,body.tabbed #liste,body.tabbed #pris,body.tabbed #retter{display:none}
+ body.t-tombola #tombola,body.t-uge #uge,body.t-liste #liste,body.t-pris #pris,body.t-retter #retter{display:block}
+ body.t-tombola #tombola{min-height:calc(100dvh - 68px);display:flex;align-items:center}
+ body.tabbed .shop{display:block;padding-top:16px}
+ body.tabbed #uge,body.tabbed .pool{padding-top:16px}
+ body.tabbed .price{margin-top:0}
+}
 @media(max-width:600px){
  .hero{padding:14px 0 22px}
  .hero .wrap{gap:16px}
@@ -201,11 +218,17 @@ small,.mute{color:var(--mute)}
  .head{margin-bottom:10px}
  .li{padding:10px 0}
 }
-.dock{display:none}
-@media(max-width:600px){.dock.show{display:flex}.dock{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:5;gap:8px}.dock .big{box-shadow:0 4px 0 var(--tomd),0 8px 24px rgba(0,0,0,.25)}body{padding-bottom:92px}}
+
 
 </style>
-<div class="dock" id="dock"><button class="big" id="draw2">Træk ugens 7 retter</button></div>
+
+<nav class="tabs" id="tabs" aria-label="Sektioner">
+ <a href="#tombola" data-t="tombola"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/></svg>Tombola</a>
+ <a href="#uge" data-t="uge"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Ugeplan</a>
+ <a href="#liste" data-t="liste"><svg viewBox="0 0 24 24"><path d="M9 7h11M9 12h11M9 17h11"/><circle cx="5" cy="7" r="1"/><circle cx="5" cy="12" r="1"/><circle cx="5" cy="17" r="1"/></svg>Indkøb<b id="badge"></b></a>
+ <a href="#pris" data-t="pris"><svg viewBox="0 0 24 24"><path d="M5 19V11M12 19V5M19 19v-6"/></svg>Pris</a>
+ <a href="#retter" data-t="retter"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>Retter</a>
+</nav>
 <script>
 {
 /* ---------- varekatalog: [navn, enhed, pakkestørrelse, pris pr. pakke (kr, discount-niveau), kategori, specialvare] ---------- */
@@ -550,6 +573,7 @@ async function drawWeek(){
  free.forEach(j=>{st.plan[j]=null});renderDays();
  for(let n=0;n<free.length;n++)await spin(free[n],pick[n]);
  busy=false;setBusy();save();renderShop();
+ setTimeout(()=>goTab('uge'),reduced?0:700);
  msg(relaxed?'Der var ikke nok forskellige retter i tromlen til reglen om højst 2 af hver type, så nogle typer går igen.':'Ugens madplan er klar. Lås de dage I vil beholde, og træk resten igen.');
 }
 async function redraw(j){
@@ -563,7 +587,7 @@ async function redraw(j){
  busy=true;setBusy();await spin(j,av[Math.floor(Math.random()*av.length)]);busy=false;setBusy();save();renderShop();
 }
 function msg(t){$('msg').textContent=t}
-function setBusy(){document.querySelectorAll('#draw,#draw2,.dc .act button').forEach(b=>b.disabled=busy)}
+function setBusy(){document.querySelectorAll('#draw,.dc .act button').forEach(b=>b.disabled=busy)}
 
 /* ---------- ugekort ---------- */
 function renderDays(popDay){
@@ -587,7 +611,7 @@ const amt=(q,u)=>u==='g'?(q>=1000?(Math.round(q/100)/10).toLocaleString('da-DK')
 const packTxt=r=>(r.u==='stk'||r.u==='ds'||r.u==='glas')&&r.pk===1?`${r.packs} ${r.u}`:`${r.packs} × ${r.u==='stk'||r.u==='ds'||r.u==='glas'?`pakke à ${r.pk} stk`:`pakke à ${amt(r.pk,r.u)}`}`;
 function renderShop(){
  const {rows,bas,tk,tkl}=calc();
- if(!st.plan.some(Boolean)){$('list').innerHTML='<p class="mute">Træk ugens retter, så samler listen sig her.</p>';$('kpi').innerHTML='';$('bars').innerHTML='';$('split').innerHTML='';return}
+ if(!st.plan.some(Boolean)){$('list').innerHTML='<p class="mute">Træk ugens retter, så samler listen sig her.</p>';{const bd=document.getElementById('badge');if(bd)bd.textContent=''}$('kpi').innerHTML='';$('bars').innerHTML='';$('split').innerHTML='';return}
  let h='';
  for(const [ck,cn] of CAT){const rs=rows.filter(r=>r.cat===ck).sort((a,b)=>a.n.localeCompare(b.n,'da'));if(!rs.length)continue;
   h+=`<div class="cat">${cn}</div>`+rs.map(r=>{const dn=st.done.includes(r.k);return `<label class="li${dn?' done':''}"><input type="checkbox" data-k="${r.k}"${dn?' checked':''}><span><span class="t">${r.n}</span><br><span class="s">${packTxt(r)} · bruger ca. ${amt(r.q,r.u)} · ${r.days.join(', ')}</span></span><span class="p">${kr(r.cost)}</span></label>`}).join('')}
@@ -595,6 +619,7 @@ function renderShop(){
  if(tk)h+=`<div class="take"><b>Takeaway-aftener ≈ ${kr(tk)}</b><br><span class="mute">${tkl.join(' · ')}</span></div>`;
  if(!rows.length)h+='<p class="mute">Ingen varer at købe denne uge, kun takeaway.</p>';
  $('list').innerHTML=h;
+ {const left=rows.filter(r=>!st.done.includes(r.k)).length;const bd=document.getElementById('badge');if(bd)bd.textContent=left||''}
  const base=rows.reduce((a,r)=>a+r.cost,0),spc=rows.filter(r=>r.sp).reduce((a,r)=>a+r.cost,0);
  const rad=+$('rad').value;
  let res=CH.map(([n,ix,src])=>({n,src,t:base*ix,d:near&&near[n]?near[n]:null})).sort((a,b)=>a.t-b.t);
@@ -640,16 +665,27 @@ function renderPool(){
 
 /* ---------- hændelser ---------- */
 $('draw').addEventListener('click',drawWeek);
-$('draw2').addEventListener('click',()=>{scrollTo({top:0,behavior:reduced?'auto':'smooth'});drawWeek()});
-$('pm').addEventListener('click',()=>{st.pers=Math.max(1,st.pers-1);try{new IntersectionObserver(es=>$('dock').classList.toggle('show',!es[0].isIntersecting)).observe($('draw'))}catch(e){}
+$('pm').addEventListener('click',()=>{st.pers=Math.max(1,st.pers-1);
+/* ---------- faner på telefon ---------- */
+const TABS=['tombola','uge','liste','pris','retter'];
+function showTab(t,scroll=true){if(!TABS.includes(t))t='tombola';document.body.classList.add('tabbed');TABS.forEach(x=>document.body.classList.toggle('t-'+x,x===t));document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.t===t));if(scroll&&matchMedia('(max-width:600px)').matches)scrollTo(0,0)}
+addEventListener('hashchange',()=>showTab(location.hash.slice(1)));
+showTab(location.hash.slice(1),false);
+function goTab(t){if(matchMedia('(max-width:600px)').matches){if(location.hash!=='#'+t)location.hash=t;else showTab(t)}}
 $('pn').textContent=st.pers;save();renderDays();renderShop()});
-$('pp').addEventListener('click',()=>{st.pers=Math.min(12,st.pers+1);try{new IntersectionObserver(es=>$('dock').classList.toggle('show',!es[0].isIntersecting)).observe($('draw'))}catch(e){}
+$('pp').addEventListener('click',()=>{st.pers=Math.min(12,st.pers+1);
+/* ---------- faner på telefon ---------- */
+const TABS=['tombola','uge','liste','pris','retter'];
+function showTab(t,scroll=true){if(!TABS.includes(t))t='tombola';document.body.classList.add('tabbed');TABS.forEach(x=>document.body.classList.toggle('t-'+x,x===t));document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.t===t));if(scroll&&matchMedia('(max-width:600px)').matches)scrollTo(0,0)}
+addEventListener('hashchange',()=>showTab(location.hash.slice(1)));
+showTab(location.hash.slice(1),false);
+function goTab(t){if(matchMedia('(max-width:600px)').matches){if(location.hash!=='#'+t)location.hash=t;else showTab(t)}}
 $('pn').textContent=st.pers;save();renderDays();renderShop()});
 $('days').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||busy)return;
  if(b.dataset.re)redraw(+b.dataset.re);
  else if(b.dataset.lock){const p=st.plan[+b.dataset.lock];p.lock=!p.lock;save();renderDays()}
  else if(b.dataset.var){const j=+b.dataset.var,p=st.plan[j],d=D[p.id];p.v=((p.v||0)+1)%d.v.length;showReel(p.id,p.v,DAYS[j]);save();renderDays();renderShop()}});
-$('list').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;st.done=e.target.checked?[...st.done,k]:st.done.filter(x=>x!==k);e.target.closest('.li').classList.toggle('done',e.target.checked);save()});
+$('list').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;st.done=e.target.checked?[...st.done,k]:st.done.filter(x=>x!==k);e.target.closest('.li').classList.toggle('done',e.target.checked);save();renderShop()});
 $('clr').addEventListener('click',()=>{st.done=[];save();renderShop()});
 $('copy').addEventListener('click',async()=>{const b=$('copy');try{await navigator.clipboard.writeText(listText());b.textContent='Kopieret'}catch(e){b.textContent='Kunne ikke kopiere'}setTimeout(()=>b.textContent='Kopiér liste',1800)});
 $('grid').addEventListener('click',e=>{const b=e.target.closest('[data-pool]');if(!b)return;const i=+b.dataset.pool;st.off=st.off.includes(i)?st.off.filter(x=>x!==i):[...st.off,i];save();renderPool()});
@@ -657,7 +693,13 @@ $('locb').addEventListener('click',findStores);
 $('rad').addEventListener('change',renderShop);
 $('all').addEventListener('click',()=>{st.off=[];save();renderPool()});
 
-try{new IntersectionObserver(es=>$('dock').classList.toggle('show',!es[0].isIntersecting)).observe($('draw'))}catch(e){}
+
+/* ---------- faner på telefon ---------- */
+const TABS=['tombola','uge','liste','pris','retter'];
+function showTab(t,scroll=true){if(!TABS.includes(t))t='tombola';document.body.classList.add('tabbed');TABS.forEach(x=>document.body.classList.toggle('t-'+x,x===t));document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.t===t));if(scroll&&matchMedia('(max-width:600px)').matches)scrollTo(0,0)}
+addEventListener('hashchange',()=>showTab(location.hash.slice(1)));
+showTab(location.hash.slice(1),false);
+function goTab(t){if(matchMedia('(max-width:600px)').matches){if(location.hash!=='#'+t)location.hash=t;else showTab(t)}}
 $('pn').textContent=st.pers;
 renderDays();renderShop();renderPool();
 const first=st.plan.findIndex(Boolean);
