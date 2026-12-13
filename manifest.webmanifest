@@ -1,0 +1,16 @@
+{
+  "name": "Ugens madtombola",
+  "short_name": "Madtombola",
+  "description": "Træk ugens 7 aftensmadsretter, få opskrifter, indkøbsliste og billigste butik.",
+  "lang": "da",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffc21a",
+  "theme_color": "#ffc21a",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

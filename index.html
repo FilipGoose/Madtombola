@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffc21a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Madtombola">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Ugens madtombola</title>
+<meta name="claude:search" content="En madtombola der trækker 7 tilfældige aftensmadsretter til ugens madplan, med en tegning af hver ret. Du kan låse dage, trække enkelte dage om og slå retter fra puljen. Siden laver en samlet indkøbsliste og et prisoverslag for de danske supermarkedskæder. Minder om et lykkehjul eller en enarmet tyveknægt til madplaner.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15110d);--ink:light-dark(#1d1711,#f5eee4);--mute:light-dark(#6d6155,#b4a797);--card:light-dark(#ffffff,#211b15);--line:light-dark(#ecdfcb,#3a3027);--sun:#ffc21a;--sun2:light-dark(#ffe9a6,#3b2e0c);--tom:#e2401c;--tomd:#b82f10;--brown:#3a2314}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Bowlby One",Impact,sans-serif;font-weight:400;line-height:1.05;margin:0}
+h2{font-size:clamp(26px,4vw,38px)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,3vw,32px)}
+button{font:inherit;cursor:pointer;border:0;border-radius:999px;min-height:44px;padding:0 18px;font-weight:700}
+button:focus-visible,input:focus-visible,label:focus-within{outline:3px solid var(--tom);outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+svg{display:block;width:100%;height:auto}
+small,.mute{color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--sun);color:#1d1711;padding:calc(28px + env(safe-area-inset-top)) 0 40px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:32px;align-items:center}
+.hero h1{font-size:clamp(38px,6vw,56px)}
+.hero p{font-size:17px;max-width:46ch;margin:14px 0 22px}
+.ctl{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.big{background:var(--tom);color:#fff;font-size:18px;min-height:56px;padding:0 28px;box-shadow:0 5px 0 var(--tomd)}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 var(--tomd)}
+.pers{display:flex;align-items:center;gap:6px;background:#fff6;border-radius:999px;padding:4px 6px 4px 14px;font-weight:700}
+.pers button{background:#1d1711;color:#fff;width:44px;padding:0}
+.pers output{min-width:2ch;text-align:center;font-size:18px}
+.machine{background:var(--brown);border-radius:28px;padding:18px;position:relative;box-shadow:0 10px 0 #24150b}
+.bulbs{position:absolute;inset:7px;border-radius:24px;pointer-events:none;background:radial-gradient(circle,#ffe58a 0 3px,transparent 4px) 0 0/22px 22px;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);padding:4px;opacity:.75}
+.spin .bulbs{animation:blink .25s steps(2) infinite}
+@keyframes blink{50%{opacity:.25}}
+.win{background:#fff7e2;border-radius:18px;overflow:hidden;position:relative}
+.win svg{aspect-ratio:4/3}
+.win .lab{position:absolute;left:0;right:0;bottom:0;padding:10px 16px 12px;background:linear-gradient(transparent,#fff7e2 40%);text-align:center}
+.win .day{font-weight:800;font-size:13px;color:var(--tomd)}
+.win .nm{font-family:"Bowlby One",Impact,sans-serif;font-size:clamp(22px,3.4vw,32px);line-height:1.05;color:#1d1711}
+.win .vr{font-size:15px;color:#6d6155;min-height:1.4em}
+.spin .win svg{filter:blur(1.2px)}
+.win .recs{display:flex;justify-content:center;gap:14px;flex-wrap:wrap}
+.msg{font-weight:700;margin-top:12px;min-height:1.5em}
+@media(max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.machine{order:-1}}
+</style>
+<section class="hero">
+ <div class="wrap">
+  <div>
+   <h1>Ugens madtombola</h1>
+   <p>Træk syv forskellige aftensmadsretter fra jeres egen liste. Der kommer højst to af samme type om ugen og aldrig den samme fisk to gange. Lås de dage I er glade for, og få opskrifter, indkøbsliste og prisoverslag med det samme.</p>
+   <div class="ctl">
+    <button class="big" id="draw">Træk ugens 7 retter</button>
+    <div class="pers" aria-label="Antal personer">Personer
+     <button id="pm" aria-label="Færre personer">−</button><output id="pn">4</output><button id="pp" aria-label="Flere personer">+</button>
+    </div>
+   </div>
+   <div class="msg" id="msg" aria-live="polite"></div>
+  </div>
+  <div class="machine" id="machine">
+   <div class="bulbs"></div>
+   <div class="win" id="reel"><div id="reelart"></div><div class="lab"><div class="day" id="reelday">Klar til træk</div><div class="nm" id="reelnm">Hvad skal vi have?</div><div class="vr" id="reelvr"></div><div class="recs" id="reelrec"></div></div></div>
+  </div>
+ </div>
+</section>
+
+<style>
+.week{padding:40px 0 16px}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px;margin-bottom:18px}
+.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr));gap:14px}
+.dc{background:var(--card);border:2px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;transition:transform .25s}
+.dc.pop{animation:pop .45s}
+@keyframes pop{40%{transform:scale(1.05)}}
+.dc.lock{border-color:var(--tom)}
+.dc .art{background:var(--sun2);aspect-ratio:4/3}
+.dc .bd{padding:10px 12px 12px;display:flex;flex-direction:column;gap:6px;flex:1}
+.dc .dn{font-weight:800;font-size:13px;color:var(--tom)}
+.dc .nm{font-weight:800;font-size:17px;line-height:1.2}
+.chip{background:var(--sun2);color:var(--ink);font-size:14px;font-weight:600;min-height:32px;padding:2px 12px;text-align:left;border-radius:10px}
+.tag{font-size:13px;color:var(--mute)}
+.recs{font-size:13px;color:var(--mute);display:flex;flex-wrap:wrap;column-gap:10px;align-items:center}
+.rec{color:var(--tomd);font-weight:800;font-size:14px;text-decoration:underline;text-underline-offset:3px;min-height:32px;display:inline-flex;align-items:center}
+:root[data-theme=dark] .dc .rec,.dc .rec{color:var(--tom)}
+.dc .act{display:flex;gap:6px;margin-top:auto;padding-top:4px}
+.dc .act button{flex:1;min-height:40px;padding:0 8px;font-size:14px;background:transparent;color:var(--ink);border:2px solid var(--line)}
+.dc .act .on{background:var(--tom);border-color:var(--tom);color:#fff}
+.empty{color:var(--mute);font-weight:600;display:grid;place-items:center;flex:1;padding:20px;text-align:center}
+.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+</style>
+<section class="week wrap" id="uge">
+ <div class="head"><h2>Ugens madplan</h2><small>Tryk på varianten for at skifte. Opskriften åbner i et nyt vindue.</small></div>
+ <div class="days" id="days"></div>
+</section>
+
+<style>
+.shop{padding:40px 0;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:32px;align-items:start}
+@media(max-width:860px){.shop{grid-template-columns:minmax(0,1fr)}}
+.cat{margin:18px 0 6px;font-weight:800;font-size:14px;color:var(--tom)}
+.li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.li input{width:22px;height:22px;accent-color:var(--tom)}
+.li .t{font-weight:600}
+.li .s{font-size:13px;color:var(--mute)}
+.li .p{font-variant-numeric:tabular-nums;font-weight:700;text-align:right}
+.li.done .t{text-decoration:line-through;opacity:.55}
+.basis{background:var(--sun2);border-radius:14px;padding:12px 16px;margin-top:18px;font-size:15px}
+.take{border-left:4px solid var(--tom);padding:6px 14px;margin-top:14px;font-size:15px}
+.price{background:var(--brown);color:#f5eee4;border-radius:22px;padding:24px}
+.price h2{color:var(--sun)}
+.kpi{display:flex;flex-wrap:wrap;gap:22px;margin:16px 0 18px}
+.kpi b{display:block;font-family:"Bowlby One",Impact,sans-serif;font-weight:400;font-size:clamp(28px,4vw,38px);line-height:1.05;color:#fff}
+.kpi span{font-size:14px;color:#d9cbb8}
+.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) 5.5em;gap:10px;align-items:center;padding:5px 0;font-size:15px}
+.bar .tr{height:22px;background:#ffffff14;border-radius:6px;overflow:hidden}
+.bar .fl{height:100%;background:#d9cbb8;border-radius:6px;transition:width .5s}
+.bar.best .fl{background:var(--sun)}
+.bar.best{font-weight:800}
+.bar .v{text-align:right;font-variant-numeric:tabular-nums}
+.bar small{color:#b9a993;font-size:12px}
+.loc{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:12px;font-size:15px}
+.locb{background:var(--sun);color:#1d1711}
+.loc select{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:0;padding:0 10px;background:#fff;color:#1d1711}
+.locmsg{flex-basis:100%;font-size:14px;color:#d9cbb8}
+.bar.far{opacity:.45}
+.split{background:#ffffff12;border-radius:14px;padding:12px 16px;margin-top:16px;font-size:15px}
+.note{font-size:13px;color:#cdbfad;margin-top:14px}
+.note a{color:var(--sun)}
+</style>
+<section class="wrap shop" id="indkob">
+ <div>
+  <div class="head"><h2>Indkøbsliste</h2><div class="ctl"><button class="ghost" id="copy">Kopiér liste</button><button class="ghost" id="clr">Nulstil flueben</button></div></div>
+  <div id="list"></div>
+ </div>
+ <aside class="price" id="pris">
+  <h2>Hvor er det billigst?</h2>
+  <div class="loc"><button class="locb" id="locb">Find butikker nær mig</button><label>inden for <select id="rad"><option value="2">2 km</option><option value="5" selected>5 km</option><option value="10">10 km</option><option value="20">20 km</option></select></label><div id="locmsg" class="locmsg" aria-live="polite"></div></div>
+  <div class="kpi" id="kpi"></div>
+  <div id="bars"></div>
+  <div id="split"></div>
+  <p class="note">Varepriserne er vejledende skøn for faste hyldepriser (uden tilbud), og hele pakker tælles med, selvom der bliver rester. Kædeniveauet for Lidl, Rema 1000 og Meny bygger på Madprisluppens pristjek af 100 hverdagsvarer fra juli 2026 (Lidl 2.051 kr, Rema 1000 2.068 kr, Meny 2.514 kr). De øvrige kæder er skønnet ud fra deres typiske placering. Ugens tilbudsaviser kan vende billedet, så tjek dem før I handler.</p>
+ </aside>
+</section>
+
+<style>
+.pool{padding:20px 0 60px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,128px),1fr));gap:10px}
+.pc{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:0;min-height:0;text-align:left;color:var(--ink);overflow:hidden;font-weight:600;font-size:14px;line-height:1.25;display:flex;flex-direction:column}
+.pc .a{background:var(--sun2)}
+.pc span{padding:6px 9px 8px}
+.pc .pt{display:block;font-size:12px;font-weight:600;color:var(--mute);margin-top:2px}
+.pc.off{opacity:.4;filter:grayscale(1)}
+.pc.off span{text-decoration:line-through}
+</style>
+<section class="wrap pool" id="retter">
+ <div class="head"><h2>Retterne i tromlen</h2><div class="ctl"><small id="cnt"></small><button class="ghost" id="all">Alle med</button></div></div>
+ <p class="mute" style="margin:-8px 0 16px">Tryk på en ret for at tage den ud af eller ind i lodtrækningen. Tegningerne er illustrationer, ikke fotos.</p>
+ <div class="grid" id="grid"></div>
+</section>
+
+<style>
+@media(max-width:600px){
+ .hero{padding:14px 0 22px}
+ .hero .wrap{gap:16px}
+ .hero h1{font-size:34px}
+ .hero p{font-size:16px;margin:8px 0 14px}
+ .machine{padding:10px;border-radius:20px;box-shadow:0 6px 0 #24150b}
+ .bulbs{inset:4px}
+ .win .nm{font-size:22px}
+ .ctl{gap:8px}
+ .big{flex:1 1 100%;font-size:17px}
+ .pers{flex:1 1 100%;justify-content:space-between}
+ .days{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .dc .bd{padding:8px 10px 10px}
+ .dc .nm{font-size:15px}
+ .dc .act button{font-size:13px;min-height:40px;padding:0 4px}
+ .recs{font-size:12px;column-gap:8px}
+ .rec{font-size:13px;min-height:28px}
+ .win .lab{position:static;background:#fff7e2;padding:6px 12px 12px}
+ .win svg{aspect-ratio:16/10;object-fit:cover}
+ .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ .pc{font-size:13px}
+ .price{padding:18px;border-radius:18px}
+ .kpi{gap:14px}
+ .kpi>div{flex:1 1 40%}
+ .bar{grid-template-columns:6.5em minmax(0,1fr) 4.8em;font-size:14px}
+ .week,.shop{padding-top:28px}
+ .head{margin-bottom:10px}
+ .li{padding:10px 0}
+}
+.dock{display:none}
+@media(max-width:600px){.dock.show{display:flex}.dock{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:5;gap:8px}.dock .big{box-shadow:0 4px 0 var(--tomd),0 8px 24px rgba(0,0,0,.25)}body{padding-bottom:92px}}
+
+</style>
+<div class="dock" id="dock"><button class="big" id="draw2">Træk ugens 7 retter</button></div>
+<script>
+{
+/* ---------- varekatalog: [navn, enhed, pakkestørrelse, pris pr. pakke (kr, discount-niveau), kategori, specialvare] ---------- */
+const I={
+oks:['Hakket oksekød 8-12 %','g',500,45,'k'],gris:['Hakket gris og kalv','g',500,35,'k'],okst:['Oksekød i tern','g',600,75,'k'],
+kyl:['Kyllingebryst','g',900,75,'k'],helk:['Hel kylling','stk',1,55,'k'],laks:['Laksefilet','g',500,85,'k'],fars:['Fiskefars','g',500,40,'k'],
+pols:['Hotdogpølser','stk',8,25,'k'],bac:['Bacon i tern','g',150,15,'k'],grill:['Grillpølser','g',600,35,'k'],kot:['Svinekoteletter','g',800,55,'k'],
+schn:['Svinekød i skiver til schnitzel','g',600,50,'k'],chor:['Chorizo og serrano','g',100,22,'k',1],skin:['Skinkepålæg','g',150,15,'k'],lev:['Leverpostej','g',250,12,'k'],
+kart:['Kartofler','g',2000,20,'g'],sodk:['Søde kartofler','g',1000,25,'g'],log:['Løg','g',1000,8,'g'],hvl:['Hvidløg','stk',3,8,'g'],gul:['Gulerødder','g',1000,10,'g'],
+porre:['Porrer','stk',1,8,'g'],broc:['Broccoli','stk',1,15,'g'],blom:['Blomkål','stk',1,18,'g'],jord:['Jordskokker','g',500,25,'g',1],pebf:['Peberfrugter','stk',3,20,'g'],
+agurk:['Agurk','stk',1,10,'g'],tomf:['Tomater','g',500,18,'g'],salat:['Salat','stk',1,15,'g'],cit:['Citron','stk',1,4,'g'],svamp:['Champignon','g',250,15,'g'],
+aub:['Aubergine','stk',1,10,'g'],basil:['Frisk basilikum','stk',1,18,'g',1],pers:['Persille','stk',1,12,'g'],
+aeg:['Æg','stk',10,30,'m'],maelk:['Mælk','l',1,13,'m'],flode:['Madlavningsfløde','ml',250,12,'m'],smor:['Smør','g',250,22,'m'],ost:['Revet ost','g',400,30,'m'],
+osts:['Skiveost','g',300,30,'m'],parm:['Parmesan','g',100,25,'m'],mozz:['Mozzarella','stk',1,8,'m'],cf:['Creme fraiche','g',200,10,'m'],yog:['Yoghurt naturel','l',1,15,'m'],
+feta:['Feta','g',200,15,'m'],flost:['Flødeost','g',200,15,'m'],manch:['Manchego','g',150,30,'m',1],tdej:['Tærtedej','stk',1,15,'m'],filo:['Filodej','g',400,20,'m',1],pdej:['Pizzadej','stk',1,12,'m'],
+pita:['Pitabrød','stk',10,15,'b'],tort:['Tortillas','stk',8,18,'b'],bboll:['Burgerboller','stk',4,15,'b'],pboll:['Pølsebrød','stk',8,12,'b'],rug:['Rugbrød','stk',1,18,'b'],
+toast:['Toastbrød','stk',1,15,'b'],bagel:['Bagels','stk',4,18,'b'],flute:['Flute','stk',1,12,'b'],naan:['Naanbrød','stk',2,15,'b',1],
+pas:['Pasta','g',1000,12,'c'],spag:['Spaghetti','g',1000,12,'c'],lpl:['Lasagneplader','g',500,15,'c'],gno:['Gnocchi','g',500,15,'c'],nud:['Nudler','g',400,15,'c'],
+ris:['Ris','g',1000,15,'c'],grisr:['Grødris','g',1000,18,'c'],rris:['Risottoris','g',1000,30,'c',1],tom:['Hakkede tomater','ds',1,6,'c'],pure:['Tomatpuré','stk',1,6,'c'],
+kok:['Kokosmælk','ds',1,10,'c'],jnod:['Peanutbutter','g',350,20,'c'],bcs:['Butter chicken-sauce','glas',1,22,'c',1],taco:['Tacokrydderi','stk',1,8,'c'],salsa:['Salsa','glas',1,15,'c'],
+majs:['Majs','ds',1,8,'c'],ajvar:['Ajvar','glas',1,20,'c',1],soltom:['Soltørrede tomater','glas',1,18,'c',1],oliv:['Oliven','glas',1,15,'c'],kirs:['Kirsebærsauce','glas',1,18,'c'],
+mand:['Mandler','g',100,15,'c'],rasp:['Rasp','g',400,10,'c'],honn:['Honning','glas',1,25,'c'],pesto:['Pesto','glas',1,15,'c'],bouil:['Bouillon','stk',1,10,'c'],
+kap:['Kapers','glas',1,12,'c'],rodk:['Rødkål','glas',1,12,'c'],rlog:['Ristede løg','stk',1,10,'c'],sylt:['Syltede agurker','glas',1,15,'c'],
+nug:['Kyllingenuggets','g',700,35,'f'],gyo:['Gyoza','g',600,35,'f',1],pom:['Pommes frites','g',1000,20,'f'],wokg:['Wokgrøntsager','g',750,20,'f'],
+aert:['Ærter','g',500,12,'f'],spin:['Hakket spinat','g',450,12,'f'],torsk:['Torskefilet','g',400,50,'f']
+};
+const CAT=[['g','Frugt og grønt'],['k','Kød, fisk og pålæg'],['m','Køl og mejeri'],['b','Brød'],['c','Kolonial'],['f','Frost']];
+
+/* ---------- retterne: i = ingredienser til 4 personer, b = basisvarer, t = takeaway-pris for 4, v = varianter ---------- */
+const D=[
+{n:'Pizza',k:'pizza',c:['#a3241a'],v:[{n:'Bestilt fra pizzeria',t:340},{n:'Hjemmelavet',i:{pdej:2,tom:1,mozz:2,ost:200,skin:150,svamp:250},b:'olivenolie, oregano'}]},
+{n:"McDonald's",k:'mcd',t:380},
+{n:'Hjemmelavet burger',k:'burger',i:{oks:600,bboll:4,salat:1,tomf:250,agurk:1,osts:150,log:100,pom:700},b:'ketchup, dressing'},
+{n:'Suppe',k:'bowl',v:[
+ {n:'Tomatsuppe',c:['#d9452b','#fff3e0'],i:{tom:3,log:200,hvl:1,gul:300,flode:250,flute:1,bouil:1},b:'olie, sukker'},
+ {n:'Kartoffel-porresuppe',c:['#e9dfb0','#4d8a3a'],i:{kart:1000,porre:3,flode:250,bac:150,flute:1,bouil:1},b:'olie'},
+ {n:'Jordskokkesuppe',c:['#e8d8b4','#7a5a3a'],i:{jord:1000,log:200,kart:300,flode:250,flute:1,bouil:1},b:'olie'},
+ {n:'Blomkålssuppe',c:['#f3ecd6','#c9a24a'],i:{blom:1,kart:300,log:200,flode:250,flute:1,bouil:1},b:'muskatnød'},
+ {n:'Hønsekødssuppe',c:['#f0c75a','#e46d2a'],x:'chunk',i:{helk:1,gul:500,porre:2,aeg:2,smor:100,bouil:1},b:'mel'}]},
+{n:'Mexicanske pandekager',k:'wrap',c:['#8a3b1e','#f2c230','#5aa845'],i:{oks:500,tort:8,taco:1,salsa:1,cf:200,ost:200,majs:1,pebf:2,salat:1},b:'olie'},
+{n:'Laks med pasta og broccoli',k:'pasta',x:'salmon',c:['#f2cf73','#f6ecd2'],i:{laks:500,pas:500,broc:2,flode:250,cit:1,parm:50},b:'olie'},
+{n:'Pasta med kødsovs',k:'pasta',x:'sauce',c:['#f2cf73','#a8331b'],i:{oks:500,spag:500,tom:2,pure:1,log:200,gul:200,hvl:1,parm:50},b:'olie, oregano'},
+{n:'Lasagne',k:'lasagne',i:{oks:500,lpl:250,tom:2,pure:1,log:200,gul:200,maelk:.6,smor:50,ost:200,salat:1},b:'mel, muskatnød'},
+{n:'Pitabrød med fyld',k:'wrap',x:'pita',c:['#e8b880','#6cbf3f','#e0412a'],i:{pita:8,kyl:600,salat:1,agurk:1,tomf:250,yog:.5,pebf:1},b:'krydderier, olie'},
+{n:'Paprikash',k:'bowl',x:'stew',c:['#d45a2a','#f2e2c8','#e23b2a'],i:{kyl:800,log:300,pebf:2,cf:200,tom:1,ris:300},b:'paprika, olie'},
+{n:'Goulasch',k:'bowl',x:'stew',c:['#8e3518','#6b2a14','#e9a13b'],i:{okst:800,log:300,pebf:2,tom:1,pure:1,kart:1000},b:'paprika, kommen'},
+{n:'Tærte',k:'pie',c:['#f3d585','#4f8a33','#d2563a'],i:{tdej:1,aeg:4,flode:250,ost:150,porre:1,bac:150,salat:1},b:'salt og peber'},
+{n:'Spinatvafler/-pandekager',k:'waffle',v:[{n:'Spinatvafler'},{n:'Spinatpandekager'}],c:['#6f9d3a'],i:{aeg:4,maelk:.5,spin:450,smor:50,skin:150,salat:1,cf:200},b:'mel, bagepulver'},
+{n:'Nuggets med pommes',k:'fries',x:'nug',i:{nug:700,pom:1000,gul:300,agurk:1},b:'ketchup'},
+{n:'Risengrød',k:'bowl',x:'grod',c:['#f8f3e6'],i:{grisr:300,maelk:2,smor:50},b:'kanel, sukker'},
+{n:'Frikadeller',k:'balls',x:'rodk',c:['#7a3b22','#efcf74'],i:{gris:750,aeg:1,log:100,kart:1000,maelk:.2,rodk:1},b:'mel, smør'},
+{n:'Fiskefrikadeller',k:'balls',x:'fisk',c:['#d9a45e','#efcf74'],i:{fars:600,kart:1000,gul:300,cit:1,rug:1},b:'remoulade'},
+{n:'Wok',k:'wok',c:['#e8462e','#f2c230','#5aa845'],i:{kyl:500,wokg:750,ris:300,hvl:1},b:'soja, olie'},
+{n:'Pita/burek fra Bosnien',k:'spiral',v:[
+ {n:'Burek med kød',i:{filo:800,oks:500,log:200,yog:1},b:'olie'},
+ {n:'Sirnica med ost',i:{filo:800,feta:400,aeg:2,yog:1},b:'olie'},
+ {n:'Zeljanica med spinat',i:{filo:800,spin:450,feta:200,aeg:2,yog:1},b:'olie'}]},
+{n:'Rugbrød',k:'board',x:'rug',i:{rug:2,lev:250,skin:150,aeg:6,tomf:250,agurk:1},b:'smør, karse'},
+{n:'Byg selv sandwich/bagel',k:'board',x:'bagel',i:{bagel:8,skin:300,osts:300,flost:200,salat:1,tomf:250,agurk:1},b:'dressing'},
+{n:'Toast',k:'board',x:'toast',i:{toast:1,skin:300,osts:300,smor:50},b:'ketchup'},
+{n:'Cevapi',k:'balls',x:'cevapi',c:['#8a4126','#f6c84a'],i:{oks:400,gris:400,pita:8,log:200,ajvar:1,cf:200,pom:1000},b:'hvidløg, paprika'},
+{n:'Carbonara',k:'pasta',x:'cream',c:['#f4dc8e'],i:{spag:500,bac:300,aeg:5,parm:100},b:'sort peber'},
+{n:'Maffe',k:'bowl',x:'stew',c:['#b8662a','#e9b27a','#f08a3a'],i:{kyl:800,jnod:200,tom:1,pure:1,log:300,sodk:600,ris:300,gul:300},b:'chili, ingefær'},
+{n:'Pasta med kødboller',k:'pasta',x:'balls',c:['#f2cf73','#b8331c'],i:{oks:500,spag:500,tom:2,log:100,aeg:1,parm:50,hvl:1,rasp:1},b:'olie, oregano'},
+{n:'Pastaret',k:'pasta',x:'sauce',c:['#f2cf73','#c23a20'],v:[
+ {n:'Spaghetti all’amatriciana',i:{spag:500,bac:200,tom:2,log:100,parm:50},b:'chili, olivenolie'},
+ {n:'Spaghetti alla puttanesca',c:['#f2cf73','#b8331c'],i:{spag:500,tom:2,oliv:1,kap:1,hvl:1},b:'chili, olivenolie'},
+ {n:'Trofie al pesto genovese',c:['#f2cf73','#4d8a2e'],i:{pas:500,pesto:2,parm:50,kart:300},b:'olivenolie'},
+ {n:'Pasta alla Norma',c:['#f2cf73','#a92e1d'],i:{pas:500,aub:2,tom:2,hvl:1,basil:1,mozz:1},b:'olivenolie'},
+ {n:'Cacio e pepe',c:['#f4dc8e','#f6ecd2'],i:{spag:500,parm:200},b:'sort peber'},
+ {n:'Aglio, olio e peperoncino',c:['#f2cf73','#f2cf73'],i:{spag:500,hvl:1,pers:1},b:'olivenolie, chili'}]},
+{n:'Onepot pasta',k:'pasta',x:'onepot',c:['#f2cf73','#d9603e'],i:{pas:500,tom:2,flode:250,spin:450,hvl:1,bouil:1,parm:50,bac:150},b:'olie'},
+{n:'Fish ’n’ chips',k:'fries',x:'fish',i:{torsk:800,pom:1000,aert:500,cit:1},b:'mel, remoulade'},
+{n:'Hotdogs',k:'hotdog',i:{pols:8,pboll:8,rlog:1,sylt:1},b:'ketchup, sennep, remoulade'},
+{n:'Ramen',k:'bowl',x:'ramen',c:['#d9a35a'],i:{nud:400,aeg:4,kyl:500,bouil:2,porre:1,svamp:250,majs:1},b:'soja, ingefær'},
+{n:'Butter chicken',k:'bowl',x:'curry',c:['#e8742f','#f5d2a8'],i:{kyl:800,bcs:2,ris:300,naan:4,yog:.5},b:'olie'},
+{n:'Grill',k:'grill',i:{grill:600,kot:800,kart:1000,cf:200,salat:1,tomf:250,flute:1},b:'grillkrydderi, kul'},
+{n:'Rissalat',k:'bowl',x:'rice',c:['#f7f2e4','#f4c430','#6fbf3a'],i:{ris:300,kyl:400,majs:1,aert:250,pebf:1,agurk:1,yog:.5},b:'karry, olie'},
+{n:'Gyoza i fad',k:'dump',i:{gyo:1200,wokg:750,ris:300,hvl:1},b:'soja, sesamolie'},
+{n:'Gnocchi',k:'gnocchi',i:{gno:1000,tom:2,mozz:2,basil:1,hvl:1},b:'olivenolie'},
+{n:'Risotto',k:'risotto',i:{rris:350,svamp:500,log:100,parm:100,smor:50,bouil:2},b:'hvidvin (kan undværes)'},
+{n:'Hel kylling',k:'chicken',i:{helk:1,kart:1500,gul:500,cit:1,salat:1,smor:50},b:'timian, olie'},
+{n:'Tapas',k:'board',x:'tapas',i:{chor:300,manch:150,oliv:1,flute:2,tomf:500,kart:1000,aeg:6},b:'olivenolie, hvidløg'},
+{n:'Shepherd’s pie',k:'shep',i:{oks:600,log:200,gul:300,aert:250,kart:1500,maelk:.2,smor:50,pure:1,bouil:1},b:'worcestershiresauce'},
+{n:'Hvid fisk',k:'fillet',x:'fish',x2:'pot',i:{torsk:800,kart:1000,smor:100,cit:1,broc:1,pers:1},b:'salt og peber'},
+{n:'Honning- og hvidløgsglaseret laks',k:'fillet',x:'honey',x2:'rice',i:{laks:500,honn:1,hvl:1,ris:300,broc:1},b:'soja'},
+{n:'Nudelret',k:'wok',x:'nud',c:['#e8462e','#5aa845','#f08a3a'],i:{nud:400,kyl:400,wokg:750,aeg:2,jnod:100},b:'soja, lime'},
+{n:'Kylling i sennepssauce',k:'fillet',x:'chick',x2:'pot',c:['#e9c08a','#f2d34f'],i:{kyl:800,flode:500,kart:1000,broc:1},b:'dijonsennep'},
+{n:'Marry me chicken',k:'fillet',x:'chick',x2:'pasta',c:['#e9c08a','#e08a4a'],i:{kyl:800,soltom:1,flode:500,parm:50,hvl:1,pas:500,spin:450},b:'oregano, chili'},
+{n:'Wienerschnitzel',k:'fillet',x:'schn',x2:'pot',i:{schn:600,aeg:2,rasp:1,kart:1000,aert:500,cit:1,smor:100,kap:1},b:'mel'}
+];
+
+/* ---------- typer (max 2 pr. type pr. uge), fiskeart (max 1 pr. art) og opskrifter ---------- */
+const TYPE={fastfood:'Fastfood',pasta:'Pasta',fisk:'Fisk',kylling:'Kylling',hakket:'Hakket kød',suppe:'Suppe',gryde:'Gryderet',brod:'Brød',asiatisk:'Asiatisk',okse:'Oksekød',aeg:'Æg og tærte',ris:'Ris',grod:'Grød',grill:'Grill',svin:'Svinekød'};
+const M={
+'Pizza':[['fastfood'],'','pizza'],
+"McDonald's":[['fastfood'],'',''],
+'Hjemmelavet burger':[['fastfood','hakket'],'','/hjemmelavede-burgere/'],
+'Suppe':[['suppe'],'',''],
+'Mexicanske pandekager':[['hakket','brod'],'','tortillas med krydret oksekød'],
+'Laks med pasta og broccoli':[['pasta','fisk'],'laks','pasta med laks'],
+'Pasta med kødsovs':[['pasta','hakket'],'','/spaghetti-bolognese/'],
+'Lasagne':[['pasta','hakket'],'','/lasagne/'],
+'Pitabrød med fyld':[['brod','kylling'],'','pitabrød'],
+'Paprikash':[['gryde','kylling'],'','kylling i paprikasauce'],
+'Goulasch':[['gryde','okse'],'','/gullash/'],
+'Tærte':[['aeg'],'','tærte med kylling og grønt'],
+'Spinatvafler/-pandekager':[['aeg'],'',''],
+'Nuggets med pommes':[['fastfood','kylling'],'','kyllinge nuggets'],
+'Risengrød':[['grod'],'','risengrød'],
+'Frikadeller':[['hakket','svin'],'','/frikadeller/'],
+'Fiskefrikadeller':[['fisk'],'fiskefars','fiskefrikadeller'],
+'Wok':[['asiatisk','kylling'],'','wok med kylling og grøntsager'],
+'Pita/burek fra Bosnien':[['brod'],'',''],
+'Rugbrød':[['brod'],'','smørrebrød'],
+'Byg selv sandwich/bagel':[['brod'],'','bagels'],
+'Toast':[['brod'],'','g:toast med skinke og ost opskrift'],
+'Cevapi':[['hakket','brod'],'','g:cevapi opskrift'],
+'Carbonara':[['pasta'],'','/italiensk-pasta-carbonara/'],
+'Maffe':[['gryde','kylling'],'','g:mafé senegalesisk jordnøddegryde opskrift'],
+'Pasta med kødboller':[['pasta','hakket'],'','spaghetti i tomatsauce med kødboller'],
+'Pastaret':[['pasta'],'',''],
+'Onepot pasta':[['pasta'],'','one pot pasta'],
+'Fish ’n’ chips':[['fastfood','fisk'],'torsk','g:fish and chips opskrift'],
+'Hotdogs':[['fastfood'],'','g:hjemmelavede hotdogs opskrift'],
+'Ramen':[['suppe','asiatisk','kylling'],'','ramen med sprød kylling'],
+'Butter chicken':[['gryde','kylling'],'','/butter_chicken/'],
+'Grill':[['grill','svin'],'','grill'],
+'Rissalat':[['ris','kylling'],'','g:rissalat med kylling opskrift'],
+'Gyoza i fad':[['asiatisk'],'','gyoza'],
+'Gnocchi':[['pasta'],'','bagt gnocchi med tomater'],
+'Risotto':[['ris'],'','risotto med svampe'],
+'Hel kylling':[['kylling'],'','helstegt kylling'],
+'Tapas':[['brod'],'','tapas'],
+'Shepherd’s pie':[['hakket','okse'],'','shepherds pie'],
+'Hvid fisk':[['fisk'],'torsk','fiskefilet'],
+'Honning- og hvidløgsglaseret laks':[['fisk'],'laks','laks med honning'],
+'Nudelret':[['asiatisk','kylling'],'','nudler med kylling'],
+'Kylling i sennepssauce':[['kylling'],'','kylling i cremet sennepssauce'],
+'Marry me chicken':[['kylling','pasta'],'','marry me chicken'],
+'Wienerschnitzel':[['svin'],'','wienerschnitzel']
+};
+const VR={'Tomatsuppe':'/tomatsuppe-opskrift/','Kartoffel-porresuppe':'kartoffelsuppe','Jordskokkesuppe':'/jordskokkesuppe/','Blomkålssuppe':'/blomkaalssuppe/','Hønsekødssuppe':'hønsekødssuppe med kødboller',
+'Spinatvafler':'spinatvafler','Spinatpandekager':'spinatpandekager','Burek med kød':'g:burek med kød opskrift','Sirnica med ost':'g:sirnica opskrift','Zeljanica med spinat':'g:zeljanica opskrift',
+'Spaghetti all’amatriciana':'g:spaghetti amatriciana opskrift','Spaghetti alla puttanesca':'puttanesca','Trofie al pesto genovese':'pesto pasta','Pasta alla Norma':'pasta alla norma','Cacio e pepe':'cacio e pepe','Aglio, olio e peperoncino':'g:aglio olio e peperoncino opskrift',
+'Hjemmelavet':'pizza','Bestilt fra pizzeria':''};
+D.forEach(d=>{const m=M[d.n]||[[],'',''];d.g=m[0];d.f=m[1];d.r=m[2]});
+const GT={'Pizza':'pizza','Bestilt fra pizzeria':'','Hjemmelavet':'pizza','Mexicanske pandekager':'tortilla','Laks med pasta og broccoli':'pasta med laks','Pitabrød med fyld':'pita','Spinatvafler':'spinat','Spinatpandekager':'spinat','Nuggets med pommes':'nuggets','Rugbrød':'smørrebrød','Byg selv sandwich/bagel':'sandwich','Fish ’n’ chips':'fish and chips','Burek med kød':'burek','Sirnica med ost':'burek','Zeljanica med spinat':'burek','Maffe':'jordnødde','Gyoza i fad':'gyoza','Shepherd’s pie':'shepherds pie','Honning- og hvidløgsglaseret laks':'laks','Hvid fisk':'torsk','Kylling i sennepssauce':'kylling sennep','Spaghetti all’amatriciana':'amatriciana','Spaghetti alla puttanesca':'puttanesca','Trofie al pesto genovese':'pesto','Aglio, olio e peperoncino':'aglio olio','Kartoffel-porresuppe':'porresuppe'};
+function recipe(d,v){const out=[];const vn=v&&v.n;
+ if(d.n==="McDonald's"||vn==='Bestilt fra pizzeria')return out;
+ const r=(vn&&vn in VR)?VR[vn]:d.r;
+ if(r&&r.startsWith('/'))out.push({u:'https://www.valdemarsro.dk'+r,t:'Valdemarsro'});
+ else if(r&&!r.startsWith('g:'))out.push({u:'https://www.valdemarsro.dk/?s='+encodeURIComponent(r),t:'Valdemarsro'});
+ const key=(vn&&vn in GT)?vn:(d.n in GT?d.n:(vn||d.n));const gt=GT[key]!==undefined?GT[key]:key.toLowerCase();
+ if(gt)out.push({u:'https://www.gourministeriet.dk/?s='+encodeURIComponent(gt),t:'Gourministeriet'});
+ if(r&&r.startsWith('g:'))out.push({u:'https://www.google.com/search?q='+encodeURIComponent(r.slice(2)),t:'Søg på nettet'});
+ return out}
+function fits(id,others){const d=D[id];const ds=others.map(i=>D[i]);
+ for(const g of d.g)if(ds.filter(o=>o.g.includes(g)).length>=2)return false;
+ if(d.f&&ds.some(o=>o.f===d.f))return false;return true}
+function assign(fixed,n,cands){for(let t=0;t<300;t++){const sh=[...cands].sort(()=>Math.random()-.5),got=[];
+  for(const i of sh){if(got.length===n)break;if(fits(i,[...fixed,...got]))got.push(i)}
+  if(got.length===n)return got}return null}
+const CH=[['Lidl',1,'målt'],['Rema 1000',2068/2051,'målt'],['Netto',1.02,'skøn'],['365discount',1.025,'skøn'],['Bilka',1.05,'skøn'],['Føtex',1.11,'skøn'],['Kvickly',1.15,'skøn'],['Meny',2514/2051,'målt']];
+const DAYS=['Mandag','Tirsdag','Onsdag','Torsdag','Fredag','Lørdag','Søndag'];
+
+/* ---------- tegninger ---------- */
+const f1=n=>Math.round(n*10)/10;
+let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+const seed=t=>{sd=7;for(const ch of t)sd=(sd*31+ch.charCodeAt(0))%2147483647||7;rnd();rnd()};
+const rr=(a,b)=>a+rnd()*(b-a);
+const E=(cx,cy,rx,ry,f,ex='')=>`<ellipse cx="${f1(cx)}" cy="${f1(cy)}" rx="${f1(rx)}" ry="${f1(ry)}" fill="${f}" ${ex}/>`;
+const Ci=(cx,cy,r,f,ex='')=>E(cx,cy,r,r,f,ex);
+const Rc=(x,y,w,h,r,f,ex='')=>`<rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" rx="${r}" fill="${f}" ${ex}/>`;
+const Pa=(d,f,ex='')=>`<path d="${d}" fill="${f}" ${ex}/>`;
+const rot=(x,y,a)=>`transform="rotate(${f1(a)} ${f1(x)} ${f1(y)})"`;
+const sc=(n,cx,cy,rx,ry,fn)=>{let o='';for(let i=0;i<n;i++){const a=rnd()*6.283,r=Math.sqrt(rnd());o+=fn(cx+Math.cos(a)*r*rx,cy+Math.sin(a)*r*ry,i)}return o};
+const plate=(cx=100,cy=84,rx=86,ry=54)=>E(cx,cy+6,rx,ry,'rgba(60,35,10,.18)')+E(cx,cy,rx,ry,'#fbfaf6')+E(cx,cy,rx*.76,ry*.76,'#f0ebe2');
+const leaf=(x,y,col='#3f8f3a')=>E(x,y,5,2.6,col,rot(x,y,rr(-60,60)));
+const broc=(x,y)=>Rc(x-2.5,y,5,10,2,'#8cbf5a')+Ci(x-6,y-1,6,'#3b8a34')+Ci(x+6,y-1,6,'#3b8a34')+Ci(x,y-6,7,'#46993d');
+const strands=(cx,cy,rx,ry,col,n=16)=>sc(n,cx,cy,rx,ry,(x,y)=>E(x,y,rr(12,22),rr(4,8),'none',`stroke="${col}" stroke-width="3" `+rot(x,y,rr(0,180))));
+const potato=(x,y,col='#efcf74')=>E(x,y,rr(9,12),rr(7,9),col,'stroke="#c99b3c" stroke-width="1"');
+const fries=(cx,cy,n=12)=>sc(n,cx,cy,18,10,(x,y)=>Rc(x-2.5,y-16,5,32,1.5,'#f6c84a','stroke="#d99a1e" stroke-width="1" '+rot(x,y,rr(-35,35))));
+const lemon=(x,y)=>Pa(`M${x-12} ${y}A12 12 0 0 0 ${x+12} ${y}Z`,'#f7d83b','stroke="#e3b81a" stroke-width="2"');
+const dip=(x,y,col)=>E(x,y+2,14,8,'#d8d2c8')+E(x,y,14,8,'#fff')+E(x,y,10,5.5,col);
+const bun=tr=>`<g transform="${tr}">`+Rc(60,98,80,16,8,'#d48c45')+Rc(55,86,90,14,7,'#5a301e')+Pa('M55 86L145 86L139 95L121 90L101 97L80 90L62 95Z','#ffc53d')+Rc(59,80,82,7,3,'#e0412a')+Pa('M52 82q8-8 16 0q8-8 16 0q8-8 16 0q8-8 16 0q8-8 16 0q8-8 16 0l0 5l-96 0Z','#6cbf3f')+Pa('M57 80Q57 40 100 40Q143 40 143 80Z','#e9a552')+sc(9,100,57,30,10,(x,y)=>E(x,y,2.2,1.2,'#fff3d2'))+'</g>';
+const dish=(f='#9b4a22')=>E(100,130,80,8,'rgba(60,35,10,.18)')+Rc(20,38,160,94,18,'#ece6dc')+Rc(28,45,144,80,12,f);
+
+function art(d,vi){
+ const v=d.v?d.v[vi||0]:null,c=(v&&v.c)||d.c||['#c33','#fc3','#3a3'],x=(v&&v.x)||d.x||'';
+ seed(d.n+(v?v.n:''));
+ let s='';
+ switch(d.k){
+ case 'pizza':
+  if(v&&v.t)s+=Rc(30,26,140,108,6,'#d7b98c')+Rc(30,26,140,14,6,'#c9a774');
+  s+=E(100,84,82,52,'#a8733f')+E(100,80,72,44,'#e2a455')+E(100,79,63,38,'#c63a1f')+sc(14,100,79,50,30,(x,y)=>E(x,y,rr(8,13),rr(6,9),'#ffd98c'))+sc(10,100,79,48,28,(x,y)=>Ci(x,y,5.5,c[0])+Ci(x-1.5,y-1.5,1.6,'rgba(255,255,255,.35)'))+sc(5,100,79,44,26,(x,y)=>leaf(x,y,'#2f7d32'));break;
+ case 'mcd':
+  s+=E(100,124,86,8,'rgba(60,35,10,.18)')+Pa('M140 42L176 42L170 124L146 124Z','#f2efe9')+Rc(136,36,44,8,3,'#d9d3c8')+Rc(157,14,4,24,1,'#e03a2f')+Rc(141,70,34,12,0,'#e03a2f');
+  for(let i=0;i<9;i++)s+=Rc(32+i*5.4,34+rr(0,12),5,40,1.5,'#f6c84a','stroke="#d99a1e" stroke-width=".8"');
+  s+=Pa('M28 64L84 64L78 124L34 124Z','#e03a2f')+Pa('M40 64L46 124M56 64L56 124M72 64L66 124','none','stroke="#fff" stroke-width="5" opacity=".9"');
+  s+=E(108,112,38,12,'#eae2d4')+bun('translate(58 46) scale(.5)');break;
+ case 'burger':
+  s+=plate(100,92,88,46)+fries(156,84,9)+bun('translate(-20 4)')+dip(160,114,'#c93a22');break;
+ case 'bowl':
+  s+=E(100,130,58,8,'rgba(60,35,10,.18)')+Pa('M28 66Q32 130 100 130Q168 130 172 66Z','#f3eee6')+Pa('M34 90Q60 108 100 108Q140 108 166 90','none','stroke="#e2d6c3" stroke-width="3"')+E(100,66,72,20,'#fffdf8')+E(100,67,64,15,c[0]);
+  if(x==='ramen')s+=Pa('M48 66q10-8 20 0t20 0t20 0t20 0t20 0','none','stroke="#f3d27a" stroke-width="3"')+Pa('M52 71q10-8 20 0t20 0t20 0t20 0','none','stroke="#f3d27a" stroke-width="3"')+E(118,62,14,7,'#c98a64')+E(134,68,12,6,'#b9775a')+E(74,63,11,7,'#fff')+Ci(74,63,4.5,'#f2a516')+E(90,70,10,6,'#fff')+Ci(90,70,4,'#f2a516')+Rc(140,52,16,22,2,'#1d2b1f')+sc(10,100,66,50,9,(x,y)=>Ci(x,y,2,'#5aa845'));
+  else if(x==='grod')s+=E(100,67,64,15,'#f8f3e6')+sc(30,100,67,58,12,(x,y)=>E(x,y,2.2,1.1,'#fffdf6'))+Rc(92,59,16,10,2,'#ffd95a')+sc(14,100,67,46,10,(x,y)=>Ci(x,y,1.3,'#8a4b22'));
+  else if(x==='curry')s+=E(76,64,28,10,'#fbf8f0')+sc(20,76,64,22,7,(x,y)=>E(x,y,2.2,1,'#fff'))+sc(7,118,68,26,8,(x,y)=>E(x,y,6,4,c[1]))+sc(6,110,68,34,9,(x,y)=>leaf(x,y,'#3f8f3a'))+Pa('M104 64q16-6 32 0','none','stroke="#fff4e0" stroke-width="2.5"');
+  else if(x==='stew')s+=sc(10,100,67,48,10,(x,y)=>Rc(x-5,y-3,10,7,2.5,c[1]))+sc(6,100,67,50,10,(x,y)=>Rc(x-6,y-1.5,12,3,1.5,c[2],rot(x,y,rr(-40,40))))+Pa('M84 64q16-6 32 0','none','stroke="#fff4e0" stroke-width="3"')+sc(4,100,66,40,8,(x,y)=>leaf(x,y,'#3f8f3a'));
+  else if(x==='rice')s+=sc(40,100,67,58,12,(x,y)=>E(x,y,2.2,1.1,'#fff'))+sc(26,100,67,54,11,(x,y,i)=>Ci(x,y,2.6,[c[1],c[2],'#e0412a','#efc58a'][i%4]));
+  else s+=(x==='chunk'?sc(10,100,67,50,10,(x,y,i)=>Rc(x-4,y-2,8,5,2,i%2?'#f7ecd6':c[1])):sc(12,100,67,50,9,(x,y)=>Ci(x,y,rr(1.5,3),c[1])))+Pa('M78 66q22-8 44 0','none','stroke="#fff8ea" stroke-width="3" opacity=".85"')+sc(3,100,66,40,8,(x,y)=>leaf(x,y,'#3f8f3a'));
+  break;
+ case 'pasta':
+  s+=plate()+strands(100,82,44,24,c[0],18);
+  if(x==='cream')s+=sc(14,100,80,36,18,(x,y)=>Rc(x-3,y-2,6,4,1,'#c45a3c'))+sc(30,100,80,40,20,(x,y)=>Ci(x,y,.9,'#333'))+sc(10,100,80,34,16,(x,y)=>Rc(x-3,y-1,6,2,1,'#fffbe9'));
+  else if(x==='salmon')s+=E(100,80,30,14,c[1],'opacity=".85"')+sc(6,100,80,32,14,(x,y)=>Rc(x-7,y-5,14,10,3,'#f08a5d')+Pa(`M${f1(x-5)} ${f1(y-1)}l10 0M${f1(x-5)} ${f1(y+2)}l10 0`,'none','stroke="#fbd2bd" stroke-width="1.2"'))+broc(64,98)+broc(138,98);
+  else{s+=E(100,79,28,15,c[1])+E(108,74,14,8,c[1])+sc(12,100,79,24,12,(x,y)=>Ci(x,y,rr(1.5,3),'rgba(80,20,8,.6)'));
+   if(x==='balls'||x==='onepot'&&0)s+=sc(5,100,80,26,12,(x,y)=>Ci(x,y,9,'#7a3b22')+Ci(x-3,y-3,2.5,'rgba(255,255,255,.25)'));
+   if(x==='onepot')s+=sc(8,100,80,34,16,(x,y)=>leaf(x,y,'#2e6b2a'));
+   s+=sc(10,100,78,24,10,(x,y)=>Rc(x-2,y-1,4,2,1,'#fffbe9'))+sc(3,100,74,22,8,(x,y)=>leaf(x,y,'#2f7d32'));}
+  break;
+ case 'lasagne':{
+  s+=plate()+sc(6,56,92,14,12,(x,y)=>leaf(x,y,'#5aa845'));
+  const L=[['#f1cf7a',5],['#a83a1f',9],['#f5ecd8',4],['#f1cf7a',5],['#a83a1f',9],['#f5ecd8',4],['#f1cf7a',5]];let y=106;
+  for(const [col,h] of L){y-=h;s+=Rc(70,y,70,h,1,col)}
+  s+=Pa('M140 65L152 55L152 96L140 106Z','#8f2f18')+Pa('M70 65L140 65L152 55L82 55Z','#e7a443')+sc(8,111,60,26,3,(x,y)=>E(x,y,4,1.6,'#b86a24'));break;}
+ case 'wrap':
+  s+=plate();
+  if(x==='pita'){for(const [px,py] of [[74,80],[128,86]]){s+=sc(8,px,py-6,22,6,(x,y,i)=>E(x,y,7,5,c[i%3]))+Pa(`M${px-28} ${py-4}L${px+28} ${py-4}Q${px+28} ${py+26} ${px} ${py+26}Q${px-28} ${py+26} ${px-28} ${py-4}Z`,'#ecc98a','stroke="#cf9f55" stroke-width="1.5"')}s+=dip(100,116,'#f4f1e6')}
+  else{for(const [cx,cy] of [[92,70],[104,98]])s+=`<g ${rot(cx,cy,-12)}>`+Rc(cx-42,cy-13,84,26,13,'#efd39a','stroke="#d4a960" stroke-width="1.5"')+sc(5,cx-5,cy,30,6,(x,y)=>E(x,y,4,2,'#c48f45'))+E(cx+40,cy,8,12,'#f7e6c0')+Ci(cx+40,cy-4,3.5,c[0])+Ci(cx+39,cy+4,3.5,c[1])+Ci(cx+43,cy+1,3,c[2])+'</g>';s+=dip(162,110,'#d9452b')}
+  break;
+ case 'pie':
+  s+=plate()+E(100,80,70,42,'#cf9550');
+  for(let i=0;i<30;i++){const a=i/30*6.283;s+=Ci(100+Math.cos(a)*68,80+Math.sin(a)*40,5,'#e0a960')}
+  s+=E(100,79,58,34,c[0])+sc(16,100,79,48,26,(x,y,i)=>i%2?leaf(x,y,c[1]):Rc(x-3,y-2,6,4,1,c[2]))+sc(8,100,76,40,20,(x,y)=>E(x,y,5,3,'#e7b54a'));break;
+ case 'waffle':{
+  s+=plate();const isP=v&&/pande/i.test(v.n);
+  if(isP){for(let i=0;i<4;i++)s+=E(100,92-i*6,56,30,i%2?'#5e8b30':'#6f9d3a','stroke="#4b7426" stroke-width="1"')}
+  else{s+=E(100,80,58,36,c[0]);s+='<g stroke="#4b7426" stroke-width="2" opacity=".8">';for(let i=-4;i<=4;i++){const xx=i*12,h=36*Math.sqrt(Math.max(0,1-(xx/58)**2)),yy=i*7.5,w=58*Math.sqrt(Math.max(0,1-(yy/36)**2));s+=`<path d="M${f1(100+xx)} ${f1(80-h)}L${f1(100+xx)} ${f1(80+h)}M${f1(100-w)} ${f1(80+yy)}L${f1(100+w)} ${f1(80+yy)}"/>`}s+='</g>'}
+  s+=E(120,70,13,7,'#fffdf6')+E(76,76,14,8,'#f2a3a0',rot(76,76,-20))+E(80,82,12,6,'#ea8f8b',rot(80,82,10));break;}
+ case 'fries':
+  s+=plate()+fries(70,82,13);
+  if(x==='fish')s+=E(128,74,30,12,'#d99a3c',rot(128,74,-12))+E(132,96,28,11,'#cf8f34',rot(132,96,-6))+sc(16,130,85,26,18,(x,y)=>Ci(x,y,1.4,'#b9772a'))+lemon(160,112)+sc(10,96,112,14,5,(x,y)=>Ci(x,y,3,'#7cbf3a'));
+  else s+=sc(6,128,84,20,14,(x,y)=>E(x,y,rr(11,14),rr(8,10),'#d99545','stroke="#b87022" stroke-width="1.2"'))+dip(152,114,'#c93a22')+sc(4,100,112,10,4,(x,y)=>Rc(x-8,y-2,16,4,2,'#f08a3a'));
+  break;
+ case 'balls':
+  s+=plate()+sc(4,70,84,18,14,(x,y)=>potato(x,y,c[1]));
+  if(x==='cevapi'){for(let i=0;i<6;i++)s+=Rc(106+i*2,58+i*9,42,11,5.5,c[0],rot(127,63+i*9,-8))+Rc(110+i*2,60+i*9,30,2,1,'rgba(255,255,255,.18)',rot(127,63+i*9,-8));s+=sc(10,92,104,18,6,(x,y)=>Rc(x-2,y-2,4,4,1,'#f4ecff'))+dip(150,114,'#c84a22')}
+  else{s+=sc(4,126,80,18,12,(x,y)=>E(x,y,13,10,c[0])+E(x-3,y-3,5,3,'rgba(255,255,255,.18)'));
+   if(x==='rodk')s+=sc(12,100,112,24,5,(x,y)=>E(x,y,6,1.8,'#7a2152',rot(x,y,rr(-30,30))));
+   else s+=lemon(98,114)+dip(156,112,'#efe08a')}
+  break;
+ case 'fillet':{
+  s+=plate();const x2=d.x2;
+  if(x2==='pasta')s+=strands(70,86,22,14,'#f2cf73',9)+sc(4,74,86,14,8,(x,y)=>leaf(x,y,'#2e6b2a'));
+  else if(x2==='rice')s+=E(70,86,24,15,'#f6f1e6')+sc(40,70,86,22,13,(x,y)=>E(x,y,2.4,1.2,'#fff',rot(x,y,rr(0,180))));
+  else s+=sc(4,68,86,16,12,(x,y)=>potato(x,y))+sc(4,68,84,14,8,(x,y)=>leaf(x,y,'#2f7d32'));
+  const sh='M106 72Q130 56 158 68Q166 84 152 98Q128 106 110 94Q100 84 106 72Z';
+  if(x==='salmon'||x==='honey'){s+=Pa(sh,x==='honey'?'#d8683a':'#ef8d5f')+Pa('M118 66q6 14 2 32M132 62q6 16 2 38M146 64q5 14 1 32','none',`stroke="${x==='honey'?'#f0a070':'#fbd2bd'}" stroke-width="2"`);if(x==='honey')s+=sc(14,132,82,20,12,(x,y)=>E(x,y,1.6,.9,'#fff5d6'))+sc(4,132,80,18,10,(x,y)=>Rc(x-4,y-1,8,2,1,'#5aa845'))}
+  else if(x==='fish')s+=E(134,86,34,18,'#f7e08f')+Pa(sh,'#f6efe2','stroke="#e2d6c3" stroke-width="1.5"')+sc(10,132,80,18,10,(x,y)=>Ci(x,y,1.6,'#3f8f3a'))+lemon(150,108);
+  else if(x==='schn')s+=Pa('M96 62Q132 46 166 62Q176 84 158 104Q120 112 100 98Q88 80 96 62Z','#d49a45')+sc(30,132,80,30,20,(x,y)=>Ci(x,y,1.2,'#b97a2c'))+Ci(136,72,10,'#f7d83b','stroke="#fff6c8" stroke-width="2"')+sc(5,136,72,4,3,(x,y)=>Ci(x,y,1.8,'#4f6b2a'));
+  else s+=E(134,86,38,20,c[1])+Pa(sh,c[0])+Pa('M116 70l34 22M124 64l34 22','none','stroke="#c58c4c" stroke-width="2.5" opacity=".7"')+sc(6,134,92,30,10,(x,y)=>x>130?Rc(x-4,y-2,8,4,1,'#a8331b'):leaf(x,y,'#2e6b2a'));
+  if(x2==='pot'&&x!=='schn')s+=broc(100,108);
+  if(x==='schn')s+=sc(10,98,114,14,4,(x,y)=>Ci(x,y,3,'#7cbf3a'));
+  if(x2==='rice')s+=broc(102,110);
+  break;}
+ case 'chicken':
+  s+=E(100,94,90,46,'rgba(60,35,10,.18)')+E(100,88,90,46,'#e9e3d8')+E(100,88,80,40,'#f6f2ea')+sc(6,100,104,62,10,(x,y,i)=>i%2?Rc(x-8,y-3,16,6,3,'#f08a3a',rot(x,y,rr(-30,30))):potato(x,y))+E(56,88,18,11,'#bf6f28',rot(56,88,30))+Ci(42,98,4.5,'#fff6e8')+E(144,88,18,11,'#bf6f28',rot(144,88,-30))+Ci(158,98,4.5,'#fff6e8')+E(100,76,50,32,'#c9792c')+E(90,64,26,12,'#e09a4a')+E(84,62,10,4,'#f3c07a')+sc(6,100,74,40,22,(x,y)=>leaf(x,y,'#4f7d2a'))+lemon(150,62);break;
+ case 'board':
+  s+=E(100,130,84,8,'rgba(60,35,10,.18)')+Rc(14,38,172,92,14,'#b9844f')+Pa('M24 60q40-6 80 0t72 0M24 90q40-6 80 0t72 0M24 116q40-6 80 0t72 0','none','stroke="#a5703f" stroke-width="1.5"');
+  if(x==='rug'){[[26,54,'lev'],[78,48,'aeg'],[128,56,'skin'],[52,92,'aeg'],[106,94,'lev']].forEach(([bx,by,t])=>{s+=Rc(bx,by,46,32,4,'#4a2f22');if(t==='lev')s+=Rc(bx+4,by+4,38,24,3,'#8a5a44')+Ci(bx+15,by+14,5,'#7fb34a','stroke="#cfe6a8"')+Ci(bx+30,by+16,5,'#7fb34a','stroke="#cfe6a8"');else if(t==='aeg')s+=E(bx+14,by+16,10,8,'#fff')+Ci(bx+14,by+16,4,'#f2a516')+E(bx+32,by+16,10,8,'#fff')+Ci(bx+32,by+16,4,'#f2a516')+Ci(bx+24,by+8,3,'#e0412a');else s+=Pa(`M${bx+4} ${by+8}q20-8 38 4q-6 18-38 12Z`,'#f2a3a0')+Ci(bx+36,by+22,4,'#e0412a')})}
+  else if(x==='bagel'){[[52,70],[100,96],[148,70]].forEach(([bx,by])=>{s+=E(bx,by+5,24,8,'#6cbf3f')+E(bx,by+3,23,7,'#f2a3a0')+Ci(bx,by-2,22,'#c98a45')+Ci(bx,by-2,17,'#fffdf6')+Ci(bx,by-2,7,'#b9844f')+sc(6,bx,by-2,18,18,(x,y)=>E(x,y,1.6,.8,'#fff3d2'))})}
+  else if(x==='toast'){[[30,50],[96,58],[60,90]].forEach(([bx,by])=>{s+=Pa(`M${bx} ${by}L${bx+60} ${by}L${bx} ${by+44}Z`,'#e7b660','stroke="#c78d3a" stroke-width="3"')+Pa(`M${bx+52} ${by+6}q-4 10-12 8q-2 8-10 10q-4 10-12 8`,'none','stroke="#ffd34d" stroke-width="4"')});s+=dip(158,108,'#c93a22')}
+  else s+=dip(50,62,'#4f6b2a')+sc(5,50,62,7,3,(x,y)=>Ci(x,y,2.4,'#3d5520'))+dip(100,58,'#b33a26')+dip(150,62,'#e6a23c')+sc(4,150,62,7,3,(x,y)=>Rc(x-2.5,y-2.5,5,5,1,'#f3c26a'))+Pa('M40 112L70 92L72 112Z','#f3d27a','stroke="#d9a94a"')+Pa('M74 114L102 94L106 114Z','#f3d27a','stroke="#d9a94a"')+E(140,104,26,12,'#e7c07a')+E(140,102,20,8,'#c94a2a')+E(170,96,10,14,'#e7c07a');
+  break;
+ case 'wok':
+  s+=E(100,128,74,8,'rgba(60,35,10,.18)')+Rc(158,72,38,9,4,'#3a2a20')+E(100,84,74,46,'#2b2b2e')+E(100,80,66,38,'#45454b');
+  if(x==='nud')s+=strands(100,80,40,20,'#e8c071',18);else s+=E(100,82,44,20,'#5a4434');
+  s+=sc(22,100,80,46,22,(x,y,i)=>Rc(x-4,y-2,rr(6,10),4,1.5,c[i%3],rot(x,y,rr(0,180))))+sc(7,100,80,40,18,(x,y)=>E(x,y,6,4,'#e8b880'))+sc(8,100,78,40,16,(x,y)=>Ci(x,y,1.2,'#fff8e6'));break;
+ case 'dump':
+  s+=dish('#9b4a22');
+  for(let r=0;r<2;r++)for(let k=0;k<4;k++){const gx=46+k*36,gy=70+r*32;s+=E(gx,gy+6,15,4,'#c98a3e')+Pa(`M${gx-15} ${gy+6}Q${gx} ${gy-22} ${gx+15} ${gy+6}Z`,'#f3ddb0','stroke="#d9b277" stroke-width="1.2"')+Pa(`M${gx-6} ${gy-6}l2 6M${gx} ${gy-8}l0 6M${gx+6} ${gy-6}l-2 6`,'none','stroke="#d9b277" stroke-width="1.2"')}
+  s+=sc(12,100,86,60,30,(x,y)=>Ci(x,y,2,'#5aa845'))+sc(10,100,86,60,30,(x,y)=>E(x,y,1.6,.9,'#fff5d6'));break;
+ case 'spiral':{
+  s+=E(100,128,70,9,'rgba(60,35,10,.18)')+E(100,82,78,48,'#8f8f8f')+E(100,80,72,44,'#c98a3e');
+  let p='';for(let t=0;t<18.5;t+=.25){const r=3+t*3.3;p+=(p?'L':'M')+f1(100+r*Math.cos(t))+' '+f1(80+r*Math.sin(t)*.6)}
+  s+=Pa(p,'none','stroke="#d99a45" stroke-width="9" stroke-linecap="round"')+Pa(p,'none','stroke="#f6d595" stroke-width="3" stroke-linecap="round"')+dip(170,116,'#fbfbf5');break;}
+ case 'shep':
+  s+=dish('#f2d48c')+Pa('M28 112Q40 104 60 112L60 125L28 125Z','#7a3a20');
+  for(let i=0;i<7;i++)s+=Pa(`M36 ${56+i*9}q8-6 16 0t16 0t16 0t16 0t16 0t16 0t16 0t16 0`,'none','stroke="#d39f45" stroke-width="2.2"');
+  s+=sc(14,100,84,64,32,(x,y)=>E(x,y,4,2,'#b9772e'))+sc(5,100,80,50,24,(x,y)=>leaf(x,y,'#4f7d2a'));break;
+ case 'gnocchi':
+  s+=dish('#c63a1f')+sc(18,100,86,60,30,(x,y)=>E(x,y,9,6,'#f1d9a0','stroke="#d2ae68" stroke-width="1"')+Pa(`M${f1(x-4)} ${f1(y-2)}l0 4M${f1(x)} ${f1(y-3)}l0 6M${f1(x+4)} ${f1(y-2)}l0 4`,'none','stroke="#d2ae68" stroke-width="1"'))+sc(6,100,84,50,24,(x,y)=>E(x,y,rr(10,15),rr(7,10),'#fffaf0'))+sc(6,100,84,54,26,(x,y)=>leaf(x,y,'#2f7d32'));break;
+ case 'risotto':
+  s+=plate()+E(100,80,56,33,'#efe0b4')+sc(50,100,80,50,29,(x,y)=>E(x,y,2.4,1.4,'#fff7de',rot(x,y,rr(0,180))))+sc(7,100,78,40,22,(x,y)=>Pa(`M${f1(x-7)} ${f1(y)}Q${f1(x)} ${f1(y-12)} ${f1(x+7)} ${f1(y)}Z`,'#a77a52')+Rc(x-2,y,4,6,1,'#d9c0a0'))+sc(6,100,80,36,20,(x,y)=>Rc(x-5,y-1,10,3,1,'#fffdf2',rot(x,y,rr(-40,40))))+sc(8,100,80,40,22,(x,y)=>Ci(x,y,1.6,'#3f8f3a'));break;
+ case 'grill':
+  s+=E(100,132,84,7,'rgba(60,35,10,.18)')+Rc(14,36,172,96,12,'#2a2624')+Rc(20,42,160,84,8,'#4a1d0c');
+  for(let i=0;i<9;i++)s+=Pa(`M${26+i*19} 42L${26+i*19} 126`,'none','stroke="#6d6560" stroke-width="3"');
+  for(let i=0;i<3;i++)s+=Rc(30,52+i*22,74,14,7,'#b2502a')+Pa(`M44 ${52+i*22}l-4 14M60 ${52+i*22}l-4 14M76 ${52+i*22}l-4 14M92 ${52+i*22}l-4 14`,'none','stroke="#5a2412" stroke-width="2"');
+  s+=E(144,70,30,19,'#c47b4f')+Pa('M126 64l30 10M130 74l30 10','none','stroke="#5a2412" stroke-width="2"')+Rc(118,98,56,18,9,'#f4c430')+sc(20,146,107,24,6,(x,y)=>Ci(x,y,1.8,'#e2a812'));break;
+ case 'hotdog':
+  s+=plate()+Rc(40,68,120,34,17,'#e3a356')+Rc(46,64,108,18,9,'#f2c27d')+Rc(30,70,140,18,9,'#c4482b')+Rc(40,73,110,3,1.5,'rgba(255,255,255,.25)')+Pa('M44 76l8-6l8 6l8-6l8 6l8-6l8 6l8-6l8 6l8-6l8 6l8-6l8 6l8-6','none','stroke="#b5161b" stroke-width="2.6"')+Pa('M48 80l8-6l8 6l8-6l8 6l8-6l8 6l8-6l8 6l8-6l8 6l8-6l8 6','none','stroke="#f2c21a" stroke-width="2.6"')+sc(18,100,70,48,4,(x,y)=>Ci(x,y,1.8,'#a8662a'))+sc(5,100,108,40,6,(x,y)=>Ci(x,y,5,'#7aa83a')+Ci(x,y,2.6,'#c9dd8a'));break;
+ }
+ return `<svg viewBox="0 0 200 150" role="img" aria-label="Tegning af ${d.n}">${s}</svg>`;
+}
+
+/* ---------- tilstand ---------- */
+const K='madtombola.v1';
+let st={plan:Array(7).fill(null),off:[],pers:4,done:[]};
+try{const o=JSON.parse(localStorage.getItem(K)||'null');if(o&&Array.isArray(o.plan)&&o.plan.length===7)st=Object.assign(st,o)}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}};
+let busy=false;
+const $=id=>document.getElementById(id);
+const kr=n=>Math.round(n).toLocaleString('da-DK')+' kr';
+const vOf=(d,p)=>d.v?d.v[p.v||0]:null;
+const ing=(d,v)=>(v&&v.i)||d.i||{};
+const take=(d,v)=>(v&&v.t)||d.t||0;
+const basis=(d,v)=>(v&&v.b)||d.b||'';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- tromlen ---------- */
+function showReel(i,vi,day){const d=D[i],v=d.v?d.v[vi||0]:null;$('reelart').innerHTML=art(d,vi);$('reelnm').textContent=d.n;$('reelvr').textContent=v?v.n:'';$('reelday').textContent=day;const rs=recipe(d,v),a=$('reelrec');a.textContent='';rs.forEach(r=>{const l=document.createElement('a');l.className='rec';l.href=r.u;l.target='_blank';l.rel='noopener';l.textContent=r.t+' ↗';a.append(l)})}
+const pool=()=>D.map((_,i)=>i).filter(i=>!st.off.includes(i));
+async function spin(day,pick){
+ const ids=pool();
+ if(!reduced){$('machine').classList.add('spin');const n=10+Math.floor(Math.random()*3);for(let k=0;k<n;k++){const r=ids[Math.floor(Math.random()*ids.length)];showReel(r,0,DAYS[day]);await sleep(40+k*k*.9)}$('machine').classList.remove('spin')}
+ const d=D[pick],vi=d.v?Math.floor(Math.random()*d.v.length):0;
+ st.plan[day]={id:pick,v:vi,lock:st.plan[day]?st.plan[day].lock:false};
+ showReel(pick,vi,DAYS[day]);renderDays(day);
+ if(!reduced)await sleep(260);
+}
+async function drawWeek(){
+ if(busy)return;
+ const free=[0,1,2,3,4,5,6].filter(j=>!(st.plan[j]&&st.plan[j].lock));
+ if(!free.length){msg('Alle dage er låst. Lås en dag op for at trække igen.');return}
+ const keep=st.plan.map(p=>p&&p.lock?p.id:null).filter(x=>x!==null);
+ const av=pool().filter(i=>!keep.includes(i));
+ let pick=assign(keep,free.length,av),relaxed=false;
+ if(!pick){if(av.length<free.length){msg(`Der er kun ${av.length} retter i tromlen til ${free.length} dage. Tilføj flere retter nederst.`);return}pick=[...av].sort(()=>Math.random()-.5).slice(0,free.length);relaxed=true}
+ busy=true;setBusy();msg('');
+ free.forEach(j=>{st.plan[j]=null});renderDays();
+ for(let n=0;n<free.length;n++)await spin(free[n],pick[n]);
+ busy=false;setBusy();save();renderShop();
+ msg(relaxed?'Der var ikke nok forskellige retter i tromlen til reglen om højst 2 af hver type, så nogle typer går igen.':'Ugens madplan er klar. Lås de dage I vil beholde, og træk resten igen.');
+}
+async function redraw(j){
+ if(busy)return;
+ const others=st.plan.map((p,k)=>p&&k!==j?p.id:null).filter(x=>x!==null);
+ const cur=st.plan[j]?st.plan[j].id:null;
+ let av=pool().filter(i=>!others.includes(i)&&i!==cur);
+ const ok=av.filter(i=>fits(i,others));
+ if(!av.length){msg('Der er ikke flere retter i tromlen at vælge imellem.');return}
+ if(ok.length)av=ok;else msg('Ingen ret passer med reglen om højst 2 af hver type, så denne dag bryder den.');
+ busy=true;setBusy();await spin(j,av[Math.floor(Math.random()*av.length)]);busy=false;setBusy();save();renderShop();
+}
+function msg(t){$('msg').textContent=t}
+function setBusy(){document.querySelectorAll('#draw,#draw2,.dc .act button').forEach(b=>b.disabled=busy)}
+
+/* ---------- ugekort ---------- */
+function renderDays(popDay){
+ $('days').innerHTML=DAYS.map((dn,j)=>{const p=st.plan[j];
+  if(!p)return `<article class="dc"><div class="art"></div><div class="bd"><div class="dn">${dn}</div><div class="empty">Ikke trukket endnu</div></div></article>`;
+  const d=D[p.id],v=vOf(d,p),t=take(d,v);
+  return `<article class="dc${p.lock?' lock':''}${popDay===j?' pop':''}"><div class="art">${art(d,p.v)}</div><div class="bd"><div class="dn">${dn}</div><div class="nm">${d.n}</div>${d.v?`<button class="chip" data-var="${j}" aria-label="Skift variant, nu ${v.n}">${v.n} ↻</button>`:''}<div class="tag">${d.g.map(g=>TYPE[g]).join(' · ')}${t?` · takeaway ca. ${kr(t*st.pers/4)}`:''}</div>${(rs=>rs.length?`<div class="recs">Opskrift: ${rs.map(r=>`<a class="rec" href="${r.u}" target="_blank" rel="noopener">${r.t} ↗</a>`).join('')}</div>`:'')(recipe(d,v))}<div class="act"><button data-re="${j}">Ny ret</button><button data-lock="${j}" class="${p.lock?'on':''}" aria-pressed="${!!p.lock}">${p.lock?'Låst':'Lås'}</button></div></div></article>`}).join('');
+ setBusy();
+}
+
+/* ---------- indkøb ---------- */
+function calc(){
+ const need={},days={},bas=new Set();let tk=0;const tkl=[];
+ st.plan.forEach((p,j)=>{if(!p)return;const d=D[p.id],v=vOf(d,p);const t=take(d,v);if(t){tk+=t*st.pers/4;tkl.push(`${DAYS[j].slice(0,3)}: ${d.n}`)}
+  for(const [k,q] of Object.entries(ing(d,v))){need[k]=(need[k]||0)+q*st.pers/4;(days[k]=days[k]||[]).push(DAYS[j].slice(0,3))}
+  basis(d,v).split(',').map(s=>s.trim()).filter(Boolean).forEach(b=>bas.add(b))});
+ const rows=Object.keys(need).map(k=>{const [n,u,pk,pr,cat,sp]=I[k];const packs=Math.max(1,Math.ceil(need[k]/pk-.08));return {k,n,u,pk,pr,cat,sp,q:need[k],packs,cost:packs*pr,days:[...new Set(days[k])]}});
+ return {rows,bas:[...bas],tk,tkl};
+}
+const amt=(q,u)=>u==='g'?(q>=1000?(Math.round(q/100)/10).toLocaleString('da-DK')+' kg':Math.round(q)+' g'):u==='l'?(Math.round(q*10)/10).toLocaleString('da-DK')+' l':u==='ml'?Math.round(q)+' ml':(Math.round(q*10)/10).toLocaleString('da-DK')+' '+u;
+const packTxt=r=>(r.u==='stk'||r.u==='ds'||r.u==='glas')&&r.pk===1?`${r.packs} ${r.u}`:`${r.packs} × ${r.u==='stk'||r.u==='ds'||r.u==='glas'?`pakke à ${r.pk} stk`:`pakke à ${amt(r.pk,r.u)}`}`;
+function renderShop(){
+ const {rows,bas,tk,tkl}=calc();
+ if(!st.plan.some(Boolean)){$('list').innerHTML='<p class="mute">Træk ugens retter, så samler listen sig her.</p>';$('kpi').innerHTML='';$('bars').innerHTML='';$('split').innerHTML='';return}
+ let h='';
+ for(const [ck,cn] of CAT){const rs=rows.filter(r=>r.cat===ck).sort((a,b)=>a.n.localeCompare(b.n,'da'));if(!rs.length)continue;
+  h+=`<div class="cat">${cn}</div>`+rs.map(r=>{const dn=st.done.includes(r.k);return `<label class="li${dn?' done':''}"><input type="checkbox" data-k="${r.k}"${dn?' checked':''}><span><span class="t">${r.n}</span><br><span class="s">${packTxt(r)} · bruger ca. ${amt(r.q,r.u)} · ${r.days.join(', ')}</span></span><span class="p">${kr(r.cost)}</span></label>`}).join('')}
+ if(bas.length)h+=`<div class="basis"><b>Tjek at I har:</b> ${bas.join(', ')}</div>`;
+ if(tk)h+=`<div class="take"><b>Takeaway-aftener ≈ ${kr(tk)}</b><br><span class="mute">${tkl.join(' · ')}</span></div>`;
+ if(!rows.length)h+='<p class="mute">Ingen varer at købe denne uge, kun takeaway.</p>';
+ $('list').innerHTML=h;
+ const base=rows.reduce((a,r)=>a+r.cost,0),spc=rows.filter(r=>r.sp).reduce((a,r)=>a+r.cost,0);
+ const rad=+$('rad').value;
+ let res=CH.map(([n,ix,src])=>({n,src,t:base*ix,d:near&&near[n]?near[n]:null})).sort((a,b)=>a.t-b.t);
+ res.forEach(r=>r.ok=!near||(r.d&&r.d.d<=rad));
+ const mx=Math.max(...res.map(r=>r.t))||1,okl=res.filter(r=>r.ok),best=okl[0]||res[0],worst=res[res.length-1];
+ const cook=st.plan.filter(p=>p&&!take(D[p.id],vOf(D[p.id],p))).length||1;
+ $('kpi').innerHTML=`<div><b>${best.n}</b><span>${near?`billigste inden for ${rad} km${best.d?' · '+km(best.d.d):''}`:'billigste sted at handle det hele'}</span></div><div><b>${kr(best.t)}</b><span>dagligvarer for ${cook} aftener</span></div><div><b>${kr(worst.t-best.t)}</b><span>sparet mod ${worst.n}</span></div><div><b>${kr(best.t/cook/st.pers)}</b><span>pr. person pr. aften</span></div>`;
+ $('bars').innerHTML=rows.length?res.map(r=>`<div class="bar${r===best?' best':''}${r.ok?'':' far'}"><span>${r.n}<br><small>${r.d?km(r.d.d):near?'ikke i nærheden':(r.src==='målt'?'Madprisluppen':'skøn')}</small></span><div class="tr"><div class="fl" style="width:${(r.t/mx*100).toFixed(1)}%"></div></div><span class="v">${kr(r.t)}</span></div>`).join(''):'';
+ const sp=rows.filter(r=>r.sp),disc=['Lidl','Rema 1000','Netto','365discount'];
+ if(sp.length&&disc.includes(best.n)){const full=okl.find(r=>!disc.includes(r.n))||res.find(r=>!disc.includes(r.n));
+  $('split').innerHTML=`<div class="split"><b>Handl det hele i ${best.n}${best.d&&best.d.a?` (${best.d.a})`:''}: ${kr(best.t)}.</b> Én ting at vide: ${sp.map(r=>r.n.toLowerCase()).join(', ')} findes ikke altid i discountbutikker. Har jeres ${best.n} ikke det hele, er ${full.n} det billigste sted med hele kurven på én gang, til ca. ${kr(full.t)}.</div>`}
+ else $('split').innerHTML=`<div class="split"><b>Handl det hele i ${best.n}${best.d&&best.d.a?` (${best.d.a})`:''}: ${kr(best.t)}</b> for hele ugens kurv på én tur.</div>`;
+}
+function listText(){const {rows,bas}=calc();let t='Indkøbsliste – ugens madtombola\n';for(const [ck,cn] of CAT){const rs=rows.filter(r=>r.cat===ck);if(!rs.length)continue;t+='\n'+cn+'\n'+rs.map(r=>`- ${r.n}: ${packTxt(r)}`).join('\n')+'\n'}if(bas.length)t+='\nTjek at I har: '+bas.join(', ')+'\n';return t}
+
+
+/* ---------- afstand til butikker (OpenStreetMap) ---------- */
+const MATCH={'Lidl':/lidl/,'Rema 1000':/rema/,'Netto':/netto/,'365discount':/365/,'Bilka':/bilka/,'Føtex':/f[øo]tex/,'Kvickly':/kvickly/,'Meny':/meny/};
+let near=null;try{near=JSON.parse(localStorage.getItem(K+'.near')||'null')}catch(e){}
+const hav=(a,b,c,d)=>{const R=6371,r=Math.PI/180,x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
+const km=n=>n<1?Math.round(n*1000)+' m':n.toFixed(1).replace('.',',')+' km';
+async function findStores(){
+ const m=$('locmsg');
+ if(!navigator.geolocation){m.textContent='Din browser kan ikke dele placering.';return}
+ m.textContent='Henter din placering …';
+ let pos;try{pos=await new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(ok,no,{enableHighAccuracy:false,timeout:12000,maximumAge:600000}))}
+ catch(e){m.textContent=e&&e.code===1?'Placering blev ikke delt. Tillad placering for siden og prøv igen.':'Placering virker ikke her. I app-udgaven fra GitHub virker den.';return}
+ const {latitude:la,longitude:lo}=pos.coords;m.textContent='Finder butikker i nærheden …';
+ const q=`[out:json][timeout:25];(nwr["shop"~"supermarket|convenience|department_store"](around:20000,${la},${lo}););out center tags;`;
+ try{const r=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'}});
+  const j=await r.json();const best={};
+  for(const e of j.elements||[]){const t=e.tags||{},nm=((t.brand||'')+' '+(t.name||'')).toLowerCase(),y=e.lat??e.center?.lat,x=e.lon??e.center?.lon;if(y==null)continue;
+   for(const [c,re] of Object.entries(MATCH))if(re.test(nm)){const dd=hav(la,lo,y,x);if(!best[c]||dd<best[c].d)best[c]={d:dd,n:t.name||c,a:[t['addr:street'],t['addr:housenumber']].filter(Boolean).join(' ')}}}
+  near=best;try{localStorage.setItem(K+'.near',JSON.stringify(near))}catch(e){}
+  m.textContent=Object.keys(best).length?'Afstand er i fugleflugt til nærmeste butik fra hver kæde.':'Fandt ingen af kæderne inden for 20 km.';renderShop();
+ }catch(e){m.textContent='Kunne ikke hente butikker lige nu. I app-udgaven fra GitHub virker det.'}
+}
+/* ---------- pulje ---------- */
+function renderPool(){
+ $('grid').innerHTML=D.map((d,i)=>`<button class="pc${st.off.includes(i)?' off':''}" data-pool="${i}" aria-pressed="${!st.off.includes(i)}"><div class="a">${art(d,0)}</div><span>${d.n}<small class="pt">${d.g.map(g=>TYPE[g]).join(' · ')}</small></span></button>`).join('');
+ $('cnt').textContent=`${D.length-st.off.length} af ${D.length} retter med`;
+}
+
+/* ---------- hændelser ---------- */
+$('draw').addEventListener('click',drawWeek);
+$('draw2').addEventListener('click',()=>{scrollTo({top:0,behavior:reduced?'auto':'smooth'});drawWeek()});
+$('pm').addEventListener('click',()=>{st.pers=Math.max(1,st.pers-1);try{new IntersectionObserver(es=>$('dock').classList.toggle('show',!es[0].isIntersecting)).observe($('draw'))}catch(e){}
+$('pn').textContent=st.pers;save();renderDays();renderShop()});
+$('pp').addEventListener('click',()=>{st.pers=Math.min(12,st.pers+1);try{new IntersectionObserver(es=>$('dock').classList.toggle('show',!es[0].isIntersecting)).observe($('draw'))}catch(e){}
+$('pn').textContent=st.pers;save();renderDays();renderShop()});
+$('days').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||busy)return;
+ if(b.dataset.re)redraw(+b.dataset.re);
+ else if(b.dataset.lock){const p=st.plan[+b.dataset.lock];p.lock=!p.lock;save();renderDays()}
+ else if(b.dataset.var){const j=+b.dataset.var,p=st.plan[j],d=D[p.id];p.v=((p.v||0)+1)%d.v.length;showReel(p.id,p.v,DAYS[j]);save();renderDays();renderShop()}});
+$('list').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;st.done=e.target.checked?[...st.done,k]:st.done.filter(x=>x!==k);e.target.closest('.li').classList.toggle('done',e.target.checked);save()});
+$('clr').addEventListener('click',()=>{st.done=[];save();renderShop()});
+$('copy').addEventListener('click',async()=>{const b=$('copy');try{await navigator.clipboard.writeText(listText());b.textContent='Kopieret'}catch(e){b.textContent='Kunne ikke kopiere'}setTimeout(()=>b.textContent='Kopiér liste',1800)});
+$('grid').addEventListener('click',e=>{const b=e.target.closest('[data-pool]');if(!b)return;const i=+b.dataset.pool;st.off=st.off.includes(i)?st.off.filter(x=>x!==i):[...st.off,i];save();renderPool()});
+$('locb').addEventListener('click',findStores);
+$('rad').addEventListener('change',renderShop);
+$('all').addEventListener('click',()=>{st.off=[];save();renderPool()});
+
+try{new IntersectionObserver(es=>$('dock').classList.toggle('show',!es[0].isIntersecting)).observe($('draw'))}catch(e){}
+$('pn').textContent=st.pers;
+renderDays();renderShop();renderPool();
+const first=st.plan.findIndex(Boolean);
+if(first>=0)showReel(st.plan[first].id,st.plan[first].v,DAYS[first]);else showReel(0,1,'Klar til træk'),$('reelnm').textContent='Hvad skal vi have?',$('reelvr').textContent='';
+}
+</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+</body>
+</html>
