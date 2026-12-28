@@ -3,21 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#28c030">
+<meta name="theme-color" content="#1f1e1d">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Madtombola">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Ugens madtombola</title>
 <meta name="claude:search" content="En madtombola der trækker 1–7 aftensmadsretter til ugens madplan, med en tegning af hver ret og link til opskriften. Man kan fravælge allergener, have en madspildsdag og tilføje egne retter. Siden laver en samlet indkøbsliste og regner ud, hvilken dansk supermarkedskæde der er billigst. Minder om et lykkehjul til madplaner.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1810);--ink:light-dark(#11261a,#eaf5ec);--mute:light-dark(#566a5c,#9fb4a5);--card:light-dark(#ffffff,#132319);--line:light-dark(#dcebdd,#264131);--sun:#28c030;--sun2:light-dark(#e5f6e3,#173a20);--tom:light-dark(#13801a,#5cdc63);--tomd:light-dark(#0c5c11,#3cbf44);--brown:#0e2a16;--hot:#ff6a3d;--on:light-dark(#ffffff,#07140b)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#1f1e1d;--ink:#f2f0e9;--mute:#a7a398;--card:#2a2927;--line:#3a3936;--sun:#262624;--sun2:#33322f;--tom:#5fbf6b;--tomd:#4aa856;--brown:#2a2927;--hot:#e07a52;--on:#0f1d10}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
 h1,h2{font-family:"Bowlby One",Impact,sans-serif;font-weight:400;line-height:1.05;margin:0}
@@ -34,43 +33,43 @@ small,.mute{color:var(--mute)}
 <body>
 
 <style>
-.hero{background:var(--sun);color:#0e2a16;padding:calc(28px + env(safe-area-inset-top)) 0 40px}
+.hero{background:var(--sun);color:var(--ink);border-bottom:1px solid var(--line);padding:calc(28px + env(safe-area-inset-top)) 0 40px}
 .hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:32px;align-items:center}
 .hero h1{font-size:clamp(38px,6vw,56px)}
 .hero p{font-size:17px;max-width:46ch;margin:14px 0 22px}
 .ctl{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
-.big{background:#0e2a16;color:#fff;font-size:18px;min-height:56px;padding:0 28px;box-shadow:0 5px 0 #04110a}
-.big:active{transform:translateY(3px);box-shadow:0 2px 0 #04110a}
-.pers{display:flex;align-items:center;gap:6px;background:#fff6;border-radius:999px;padding:4px 6px 4px 14px;font-weight:700}
-.pers button{background:#0e2a16;color:#fff;width:44px;padding:0}
+.big{background:var(--tom);color:var(--on);font-size:18px;min-height:56px;padding:0 28px;box-shadow:0 4px 0 #2f6e37}
+.big:active{transform:translateY(3px);box-shadow:0 1px 0 #2f6e37}
+.pers{display:flex;align-items:center;gap:6px;background:#33322f;border-radius:999px;padding:4px 6px 4px 14px;font-weight:700}
+.pers button{background:#46443f;color:var(--ink);width:44px;padding:0}
 .pers output{min-width:2ch;text-align:center;font-size:18px}
-.fav{display:flex;align-items:center;gap:8px;font-weight:700;min-height:44px;padding:0 14px;background:#fff6;border-radius:999px;cursor:pointer}
-.fav input{width:22px;height:22px;accent-color:#0e2a16}
-.fav small{color:#3f5a46;font-weight:600}
-.machine{background:var(--brown);border-radius:28px;padding:18px;position:relative;box-shadow:0 10px 0 #061409}
-.bulbs{position:absolute;inset:7px;border-radius:24px;pointer-events:none;background:radial-gradient(circle,#d6ffd8 0 3px,transparent 4px) 0 0/22px 22px;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);padding:4px;opacity:.75}
+.fav{display:flex;align-items:center;gap:8px;font-weight:700;min-height:44px;padding:0 14px;background:#33322f;border-radius:999px;cursor:pointer}
+.fav input{width:22px;height:22px;accent-color:var(--tom)}
+.fav small{color:var(--mute);font-weight:600}
+.machine{background:var(--brown);border-radius:28px;padding:18px;position:relative;box-shadow:0 8px 0 #121110;border:1px solid var(--line)}
+.bulbs{position:absolute;inset:7px;border-radius:24px;pointer-events:none;background:radial-gradient(circle,#e9e3d3 0 3px,transparent 4px) 0 0/22px 22px;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);padding:4px;opacity:.75}
 .spin .bulbs{animation:blink .25s steps(2) infinite}
 @keyframes blink{50%{opacity:.25}}
-.win{background:#f3fbf2;border-radius:18px;overflow:hidden;position:relative}
+.win{background:#2f2e2b;border-radius:18px;overflow:hidden;position:relative}
 .win svg{aspect-ratio:4/3}
-.win .lab{position:absolute;left:0;right:0;bottom:0;padding:10px 16px 12px;background:linear-gradient(transparent,#f3fbf2 40%);text-align:center}
-.win .day{font-weight:800;font-size:13px;color:var(--tomd)}
-.win .nm{font-family:"Bowlby One",Impact,sans-serif;font-size:clamp(22px,3.4vw,32px);line-height:1.05;color:#1d1711}
-.win .vr{font-size:15px;color:#3f5a46;min-height:1.4em}
+.win .lab{position:absolute;left:0;right:0;bottom:0;padding:10px 16px 12px;background:linear-gradient(transparent,#2f2e2b 40%);text-align:center}
+.win .day{font-weight:800;font-size:14px;color:var(--tom)}
+.win .nm{font-family:"Bowlby One",Impact,sans-serif;font-size:clamp(22px,3.4vw,32px);line-height:1.05;color:var(--ink)}
+.win .vr{font-size:15px;color:var(--mute);min-height:1.4em}
 .spin .win svg{filter:blur(1.2px)}
 .win .recs{display:flex;justify-content:center;gap:14px;flex-wrap:wrap}
 .msg{font-weight:700;margin-top:12px;min-height:1.5em}
-.sets{margin-top:14px;background:#ffffff59;border-radius:18px;padding:0 14px}
+.sets{margin-top:14px;background:#2f2e2b;border:1px solid var(--line);border-radius:18px;padding:0 14px}
 .sets summary{min-height:50px;display:flex;align-items:center;gap:10px;font-weight:800;cursor:pointer;list-style:none;flex-wrap:wrap}
 .sets summary::-webkit-details-marker{display:none}
 .sets summary::after{content:'▾';margin-left:auto}
 .sets[open] summary::after{content:'▴'}
-#setsum{font-weight:600;font-size:14px;color:#2d4a35}
+#setsum{font-weight:600;font-size:14px;color:var(--mute)}
 .sets .row{padding:4px 0 12px}
-.sets select{font:inherit;font-size:16px;min-height:44px;border-radius:12px;border:0;padding:0 12px;background:#fff;color:#0e2a16;margin-top:4px;min-width:12em}
+.sets select{font:inherit;font-size:16px;min-height:44px;border-radius:12px;border:0;padding:0 12px;background:#3a3936;color:var(--ink);margin-top:4px;min-width:12em}
 .algs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.algb{background:#fff;color:#0e2a16;min-height:40px;padding:0 14px;font-size:14px}
-.algb.on{background:#0e2a16;color:#fff}
+.algb{background:#3a3936;color:var(--ink);min-height:40px;padding:0 14px;font-size:14px}
+.algb.on{background:var(--tom);color:var(--on)}
 .algb.on::before{content:'✕ '}
 @media(max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.machine{order:-1}}
 </style>
@@ -92,8 +91,8 @@ small,.mute{color:var(--mute)}
    <details class="sets">
     <summary>Indstillinger <span id="setsum"></span></summary>
     <div class="row"><label for="site"><b>Opskrifter fra</b></label><br><select id="site"><option value="valdemarsro">Valdemarsro</option><option value="gourministeriet">Gourministeriet</option></select></div>
-    <div class="row"><b>Undgå allergener</b><div class="algs" id="algs"></div><p class="hint" style="color:#2d4a35">Retter med de valgte allergener kommer ikke med i trækket. Listen er vejledende – tjek altid varedeklarationen.</p></div>
-    <div class="row"><label class="fav" style="background:#fff;display:inline-flex"><input type="checkbox" id="waste"> Madspildsdag</label><p class="hint" style="color:#2d4a35">Sidste dag bliver en opskrift, appen laver af ugens rester. Ved 5 retter trækkes 4 nye, og dag 5 er madspild.</p></div>
+    <div class="row"><b>Undgå allergener</b><div class="algs" id="algs"></div><p class="hint">Retter med de valgte allergener kommer ikke med i trækket. Listen er vejledende – tjek altid varedeklarationen.</p></div>
+    <div class="row"><label class="fav" style="display:inline-flex;background:#3a3936"><input type="checkbox" id="waste"> Madspildsdag</label><p class="hint">Sidste dag bliver en opskrift, appen laver af ugens rester. Ved 5 retter trækkes 4 nye, og dag 5 er madspild.</p></div>
    </details>
    <div class="msg" id="msg" aria-live="polite"></div>
   </div>
@@ -113,14 +112,18 @@ small,.mute{color:var(--mute)}
 @keyframes pop{40%{transform:scale(1.05)}}
 .dc.lock{border-color:var(--tom)}
 .dc{position:relative}
+.dh{font-family:"Bowlby One",Impact,sans-serif;font-weight:400;font-size:22px;line-height:1.1;margin:0;padding:12px 14px 10px;color:var(--ink);border-bottom:1px solid var(--line);display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.dh span{font-family:Figtree,system-ui,sans-serif;font-size:13px;font-weight:800;color:var(--tom)}
+.artw{position:relative}
 .dc .art{background:var(--sun2);aspect-ratio:4/3;display:block}
 .nml{color:inherit;text-decoration:none}
 .nml:hover{text-decoration:underline}
 .algt{font-size:12.5px;color:var(--mute);line-height:1.35}
-.dc.waste{border-style:dashed;border-color:var(--sun)}
+.dc.waste{border-style:dashed;border-color:var(--tom)}
 .dc .bd{padding:10px 12px 12px;display:flex;flex-direction:column;gap:6px;flex:1}
 .dc .dn{font-weight:800;font-size:13px;color:var(--tom)}
 .dc .nm{font-weight:800;font-size:17px;line-height:1.2}
+.dc.lock .dh{color:var(--tom)}
 .chip{background:var(--sun2);color:var(--ink);font-size:14px;font-weight:600;min-height:32px;padding:2px 12px;text-align:left;border-radius:10px}
 .tag{font-size:13px;color:var(--mute)}
 .recs{font-size:13px;color:var(--mute);display:flex;flex-wrap:wrap;column-gap:10px;align-items:center}
@@ -163,27 +166,27 @@ small,.mute{color:var(--mute)}
 .rmd button{background:var(--sun2);color:var(--ink);font-size:13px;min-height:32px;padding:0 10px;margin:4px 4px 0 0;font-weight:600}
 .basis{background:var(--sun2);border-radius:14px;padding:12px 16px;margin-top:18px;font-size:15px}
 .take{border-left:4px solid var(--tom);padding:6px 14px;margin-top:14px;font-size:15px}
-.price{background:var(--brown);color:#f5eee4;border-radius:22px;padding:24px}
-.price h2{color:var(--sun)}
+.price{background:var(--brown);color:var(--ink);border:1px solid var(--line);border-radius:22px;padding:24px}
+.price h2{color:var(--tom)}
 .kpi{display:flex;flex-wrap:wrap;gap:22px;margin:16px 0 18px}
 .kpi b{display:block;font-family:"Bowlby One",Impact,sans-serif;font-weight:400;font-size:clamp(28px,4vw,38px);line-height:1.05;color:#fff}
-.kpi span{font-size:14px;color:#cfe5d3}
+.kpi span{font-size:14px;color:#c9c5ba}
 .bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) 5.5em;gap:10px;align-items:center;padding:5px 0;font-size:15px}
 .bar .tr{height:22px;background:#ffffff14;border-radius:6px;overflow:hidden}
-.bar .fl{height:100%;background:#cfe5d3;border-radius:6px;transition:width .5s}
-.bar.best .fl{background:var(--sun)}
+.bar .fl{height:100%;background:#5c5a54;border-radius:6px;transition:width .5s}
+.bar.best .fl{background:var(--tom)}
 .bar.best{font-weight:800}
 .bar .v{text-align:right;font-variant-numeric:tabular-nums}
-.bar small{color:#9fbfa6;font-size:12px}
-.feel{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;font-size:14px;color:#cfe5d3}
-.feel input{font:inherit;font-size:16px;width:5em;min-height:40px;border-radius:10px;border:0;padding:0 10px;background:#fff;color:#1d1711}
-.bar.online .fl{background:repeating-linear-gradient(135deg,#cfe5d3 0 8px,#b3cdb8 8px 16px)}
-.bar.online.best .fl{background:var(--sun)}
-.offs{font-size:13px;color:#b8d4be;margin:10px 0 0;display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap}
+.bar small{color:#8f8b80;font-size:12px}
+.feel{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;font-size:14px;color:#c9c5ba}
+.feel input{font:inherit;font-size:16px;width:5em;min-height:40px;border-radius:10px;border:1px solid var(--line);padding:0 10px;background:#1f1e1d;color:var(--ink)}
+.bar.online .fl{background:repeating-linear-gradient(135deg,#5c5a54 0 8px,#45433f 8px 16px)}
+.bar.online.best .fl{background:var(--tom)}
+.offs{font-size:13px;color:#a8a49a;margin:10px 0 0;display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap}
 .mini{min-height:36px;padding:0 12px;font-size:13px;background:#ffffff1f;color:#fff}
 .offer{display:inline-block;background:var(--hot);color:#fff;font-size:12px;font-weight:800;border-radius:6px;padding:1px 7px;margin-left:2px;vertical-align:1px;line-height:1.5}
 .split{background:#ffffff12;border-radius:14px;padding:12px 16px;margin-top:16px;font-size:15px}
-.note{font-size:13px;color:#b8d4be;margin-top:14px}
+.note{font-size:13px;color:#a8a49a;margin-top:14px}
 .note a{color:var(--sun)}
 </style>
 <section class="wrap shop" id="indkob">
@@ -213,7 +216,7 @@ small,.mute{color:var(--mute)}
 .pool{padding:20px 0 60px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,128px),1fr));gap:10px}
 .pc{background:var(--card);border:2px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;position:relative}
-.pc.mine{border-color:var(--sun)}
+.pc.mine{border-color:var(--tom)}
 .pcb{background:none;border-radius:0;padding:0;min-height:0;text-align:left;color:var(--ink);font-weight:600;font-size:14px;line-height:1.25;display:flex;flex-direction:column;flex:1}
 .pce{display:flex;border-top:1px solid var(--line)}
 .pce button{flex:1;background:none;color:var(--tom);font-size:13px;min-height:36px;border-radius:0;padding:0}
@@ -314,7 +317,7 @@ small,.mute{color:var(--mute)}
  .hero .wrap{gap:16px}
  .hero h1{font-size:34px}
  .hero p{font-size:16px;margin:8px 0 14px}
- .machine{padding:10px;border-radius:20px;box-shadow:0 6px 0 #061409}
+ .machine{padding:10px;border-radius:20px;box-shadow:0 5px 0 #121110}
  .bulbs{inset:4px}
  .win .nm{font-size:22px}
  .ctl{gap:8px}
@@ -324,7 +327,9 @@ small,.mute{color:var(--mute)}
  .pers output{font-size:20px}
  .days{grid-template-columns:minmax(0,1fr);gap:12px}
  .dc{display:grid;grid-template-columns:40% minmax(0,1fr)}
- .dc .art{aspect-ratio:auto;height:100%;min-height:160px;display:flex;align-items:center}
+ .dh{grid-column:1/-1;font-size:24px}
+ .artw{height:100%}
+ .dc .art{aspect-ratio:auto;height:100%;min-height:150px;display:flex;align-items:center}
  .dc .bd{padding:10px 12px 12px}
  .dc .nm{font-size:17px}
  .dc .act button{font-size:15px;min-height:44px;padding:0 6px}
@@ -334,7 +339,7 @@ small,.mute{color:var(--mute)}
  .algb{min-height:44px}
  .recs{font-size:12px;column-gap:8px}
  .rec{font-size:13px;min-height:28px}
- .win .lab{position:static;background:#f3fbf2;padding:6px 12px 12px}
+ .win .lab{position:static;background:#2f2e2b;padding:6px 12px 12px}
  .chip{min-height:40px}
  .li{gap:8px}
  .x{width:44px;min-height:44px}
@@ -792,7 +797,7 @@ function matchItem(name){const t=name.toLowerCase().replace(/[^\p{L}\s-]/gu,' ')
 const guessCat=n=>{const t=n.toLowerCase();if(/kød|kylling|svin|okse|bacon|pølse|skinke|fisk|laks|torsk|reje/.test(t))return 'k';if(/ost|mælk|fløde|yoghurt|smør|skyr|æg/.test(t))return 'm';if(/brød|bolle|bagel|tortilla|pita/.test(t))return 'b';if(/frost|frossen|is\b/.test(t))return 'f';if(/sæbe|rengør|vaske|toilet|pose|folie|papir|klud/.test(t))return 'h';if(/shampoo|tand|creme|deo|ble/.test(t))return 'p';if(/salat|kål|løg|tomat|agurk|frugt|æble|banan|citron|lime|urter|persille|dild|bær/.test(t))return 'g';return 'c'};
 /* én ingredienslinje -> vare. Forstår "400 g hakket oksekød", "2 løg", "2 Hakket oksekød" (pakker) og "Tahin 30 kr" */
 function parseLine(l){
- l=l.replace(/^[\s*•\-–·]+/,'').trim();if(!l)return null;
+ l=l.replace(/^[\s*•\-–·▢☐□]+/,'').replace(/(\d+)\s*-\s*\d+/,'$1').replace(/(\d+)\s+1\/2/,(m,a)=>(+a+.5)+'').replace(/\b1\/2\b/,'½').replace(/\b1\/4\b/,'¼').replace(/\b3\/4\b/,'¾').trim();if(!l)return null;
  let p=null;const pm=l.match(/^(.*?)[\s,;:-]+(\d+(?:[.,]\d+)?)\s*kr\.?$/i);if(pm){l=pm[1];p=parseFloat(pm[2].replace(',','.'))}
  const fr={'½':.5,'¼':.25,'¾':.75};
  const m=l.match(/^(\d+(?:[.,]\d+)?|[½¼¾])\s*([½¼¾])?\s*(kg|g|gram|dl|cl|ml|l|liter|stk\.?|fed|dåser?|ds\.?|pk\.?|pakker?|bdt\.?|bundt|spsk\.?|tsk\.?|knsp\.?|knivspids|skiver?|glas|poser?)?\.?\s+(.+)$/i);
@@ -924,12 +929,12 @@ const recA=(r,inner,cls='')=>r.inapp?`<a class="${cls}" href="#opskrift" data-wa
 function renderDays(popDay){
  const wd=wasteDay();
  $('days').innerHTML=days().map((dn,j)=>{
-  if(j===wd){const r=active().some(Boolean)?wasteRecipe():null;return `<article class="dc waste"><a class="art" href="#opskrift" data-wasteopen="1">${art(WASTE,0)}</a><div class="bd"><div class="dn">${dn} · Madspildsdag</div><div class="nm">${r?esc(r.t):'Rester fra ugen'}</div><div class="tag">Ingen nye indkøb – brug det, der er tilbage</div><div class="act"><button data-wasteopen="1" class="on">Læs opskrift</button></div></div></article>`}
+  if(j===wd){const r=active().some(Boolean)?wasteRecipe():null;return `<article class="dc waste"><h3 class="dh">${dn}<span>Madspildsdag</span></h3><div class="artw"><a class="art" href="#opskrift" data-wasteopen="1">${art(WASTE,0)}</a></div><div class="bd"><div class="nm">${r?esc(r.t):'Rester fra ugen'}</div><div class="tag">Ingen nye indkøb – brug det, der er tilbage</div><div class="act"><button data-wasteopen="1" class="on">Læs opskrift</button></div></div></article>`}
   const p=st.plan[j];
-  if(!p)return `<article class="dc"><div class="art"></div><div class="bd"><div class="dn">${dn}</div><div class="empty">Ikke trukket endnu</div></div></article>`;
+  if(!p)return `<article class="dc"><h3 class="dh">${dn}</h3><div class="artw"><div class="art"></div></div><div class="bd"><div class="empty">Ikke trukket endnu</div></div></article>`;
   const d=DD(p.id),v=vOf(d,p),t=take(d,v),rs=recipe(d,v),al=dishAl(d,v);
   const main=rs[0];
-  return `<article class="dc${p.lock?' lock':''}${popDay===j?' pop':''}">${main?recA(main,art(d,p.v),'art'):`<div class="art">${art(d,p.v)}</div>`}${star(d.id,'onart')}<div class="bd"><div class="dn">${dn}</div><div class="nm">${main?recA(main,esc(d.n),'nml'):esc(d.n)}</div>${d.v&&d.v.length>1?`<button class="chip" data-var="${j}" aria-label="Skift variant, nu ${v.n}">${v.n} ↻</button>`:''}<div class="tag">${d.g.map(g=>TYPE[g]).join(' · ')||(d.own?'Egen ret':'')}${t?` · takeaway ca. ${kr(t*st.pers/4)}`:''}</div>${al.length?`<div class="algt">Indeholder: ${al.map(a=>ALG[a].toLowerCase()).join(', ')}</div>`:''}${rs.length?`<div class="recs">${rs.map(r=>recA(r,`${esc(r.t)} ↗`,'rec')).join('')}</div>`:''}<div class="act"><button data-re="${j}">Ny ret</button><button data-lock="${j}" class="${p.lock?'on':''}" aria-pressed="${!!p.lock}">${p.lock?'Låst':'Lås'}</button></div></div></article>`}).join('');
+  return `<article class="dc${p.lock?' lock':''}${popDay===j?' pop':''}"><h3 class="dh">${dn}${p.lock?'<span>Låst</span>':''}</h3><div class="artw">${main?recA(main,art(d,p.v),'art'):`<div class="art">${art(d,p.v)}</div>`}${star(d.id,'onart')}</div><div class="bd"><div class="nm">${main?recA(main,esc(d.n),'nml'):esc(d.n)}</div>${d.v&&d.v.length>1?`<button class="chip" data-var="${j}" aria-label="Skift variant, nu ${v.n}">${v.n} ↻</button>`:''}<div class="tag">${d.g.map(g=>TYPE[g]).join(' · ')||(d.own?'Egen ret':'')}${t?` · takeaway ca. ${kr(t*st.pers/4)}`:''}</div>${al.length?`<div class="algt">Indeholder: ${al.map(a=>ALG[a].toLowerCase()).join(', ')}</div>`:''}${rs.length?`<div class="recs">${rs.map(r=>recA(r,`${esc(r.t)} ↗`,'rec')).join('')}</div>`:''}<div class="act"><button data-re="${j}">Ny ret</button><button data-lock="${j}" class="${p.lock?'on':''}" aria-pressed="${!!p.lock}">${p.lock?'Låst':'Lås'}</button></div></div></article>`}).join('');
  setBusy();
 }
 
@@ -1082,9 +1087,17 @@ function extractRecipe(txt){
  const out=[];for(let i=s+1;i<lines.length&&out.length<40;i++){const l=lines[i];if(/^(fremgangsmåde|sådan gør du|tilberedning|fremgang|instruktioner|metode|method|instructions|sådan laver du)/i.test(l))break;if(!l||l.length>90)continue;if(/^\d+\s*(min|timer?)\b/i.test(l))continue;
   if(/^[\d½¼¾]/.test(l)||matchItem(l.split(',')[0])||BASISW.test(l.toLowerCase()))out.push(l)}
  return {title:title.replace(/\s*[|–-]\s*(Valdemarsro|Gourministeriet|Arla|Mummum).*$/i,'').trim(),ing:out,pp:Math.max(1,Math.min(12,pp))}}
+/* WordPress-sider (fx Gourministeriet) har en åben opskrifts-API */
+async function wpRecipe(link){try{const u=new URL(link);const slug=u.pathname.split('/').filter(Boolean).pop();if(!slug)return null;
+ const r=await fetch(u.origin+'/wp-json/wp/v2/posts?slug='+encodeURIComponent(slug)+'&_fields=title,content');if(!r.ok)return null;const js=await r.json();if(!js[0])return null;
+ const d=new DOMParser().parseFromString(js[0].content.rendered,'text/html');const t=new DOMParser().parseFromString(js[0].title.rendered,'text/html').body.textContent;
+ let li=[...d.querySelectorAll('[class*=ingredient] li, li[class*=ingredient]')].map(x=>x.textContent.replace(/\s+/g,' ').trim()).filter(Boolean);
+ const sv=d.querySelector('[class*=servings]');const pp=+((sv&&sv.textContent.match(/\d+/))||[4])[0];
+ if(!li.length){const txt='Title: '+t+'\nMarkdown Content:\n'+[...d.querySelectorAll('h1,h2,h3,h4,p,li')].map(x=>x.textContent.trim()).join('\n');return extractRecipe(txt)}
+ return {title:t,ing:li.filter(l=>l.length<90),pp:Math.max(1,Math.min(12,pp||4))}}catch(e){return null}}
 $('fimp').addEventListener('click',async()=>{let link=$('flink').value.trim();const m=$('fimpmsg');if(!link){m.textContent='Indsæt først et link til en opskrift.';$('flink').focus();return}if(!/^https?:\/\//i.test(link))link='https://'+link;
  const b=$('fimp');b.disabled=true;b.classList.add('think');m.textContent='Tænker … læser opskriften og finder ingredienserne.';
- try{const r=await fetch('https://r.jina.ai/'+link);if(!r.ok)throw new Error('http');const txt=await r.text();const rec=extractRecipe(txt);
+ try{let rec=await wpRecipe(link);if(!rec||!rec.ing.length){const r=await fetch('https://r.jina.ai/'+link);if(!r.ok)throw new Error('http');const txt=await r.text();if(/^Title:\s*Just a moment/m.test(txt)&&!rec)throw new Error('blocked');rec=extractRecipe(txt)}
   if(!$('fn').value.trim()&&rec.title)$('fn').value=rec.title.slice(0,60);
   if(rec.ing.length){$('fing').value=rec.ing.join('\n');ppData=rec.pp;const it=parseIng($('fing').value);const g=new Set();it.forEach(x=>{if(['kyl','helk'].includes(x.key))g.add('kylling');if(['laks','torsk','fars'].includes(x.key))g.add('fisk');if(['pas','spag','lpl','gno'].includes(x.key))g.add('pasta');if(['oks','gris'].includes(x.key))g.add('hakket')});[...g].slice(0,3).forEach(t=>{const c=$('ftypes').querySelector(`input[value=${t}]`);if(c)c.checked=true});$('ffisk').closest('label').hidden=!g.has('fisk');
    m.textContent=`Fandt ${rec.ing.length} ingredienser til ${rec.pp} pers. Ret dem gerne til, og tryk "Tilføj retten".`}
