@@ -2,6 +2,8 @@
 
 En lille web-app, der trækker 1–7 aftensmadsretter, med højst 2 retter af samme type og aldrig den samme fisk to gange.
 
+- Opskrifter direkte i appen, skaleret til antal personer
+- Søg og vælg selv en ret til en bestemt dag
 - Tilberedningstid på alle retter og "nemme dage" med hurtige retter
 - Fravælg allergener (gluten, mælk, æg, fisk, skaldyr, nødder, jordnødder, soja, selleri, sennep, sesam)
 - Vælg opskrifter fra Valdemarsro eller Gourministeriet – hver ret linker til en bestemt opskrift

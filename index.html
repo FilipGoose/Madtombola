@@ -31,6 +31,9 @@ small,.mute{color:var(--mute)}
 </style>
 </head>
 <body>
+<header class="top"><div class="wrap topi"><a class="brand" href="#tombola" data-t="tombola">Madtombola</a><nav class="topn" aria-label="Sektioner">
+ <a class="dsk" href="#tombola" data-t="tombola">Tombola</a><a class="dsk" href="#uge" data-t="uge">Ugeplan</a><a class="dsk" href="#liste" data-t="liste">Indkøb</a><a class="dsk" href="#pris" data-t="pris">Pris</a>
+ <a href="#retter" data-t="retter" class="ti"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg><span>Retter</span></a><a href="#indstillinger" data-t="indstillinger" class="ti"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg><span>Indstillinger</span></a></nav></div></header>
 
 <style>
 .hero{background:var(--sun);color:var(--ink);border-bottom:1px solid var(--line);padding:calc(28px + env(safe-area-inset-top)) 0 40px}
@@ -89,8 +92,8 @@ small,.mute{color:var(--mute)}
     </div>
     <label class="fav"><input type="checkbox" id="fo"> Kun favoritter <small></small></label>
    </div>
-   <a class="setl" href="#indstillinger" id="setlink">Indstillinger ›</a>
    <div class="msg" id="msg" aria-live="polite"></div>
+   <div class="wk" id="miniw"></div>
   </div>
   <div class="machine" id="machine">
    <div class="bulbs"></div>
@@ -133,7 +136,7 @@ small,.mute{color:var(--mute)}
 .ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
 </style>
 <section class="week wrap" id="uge">
- <div class="head"><h2>Ugens madplan</h2><small>Tryk på varianten for at skifte. Opskriften åbner i et nyt vindue.</small></div>
+ <div class="head"><h2>Ugens madplan</h2><small>Tryk på en ret for at se opskriften, eller på varianten for at skifte.</small></div>
  <div class="days" id="days"></div>
 </section>
 
@@ -284,7 +287,8 @@ small,.mute{color:var(--mute)}
    <p class="hint">Uden billede vælger appen selv en tegning ud fra navnet.</p>
   </div>
  </form>
- <p class="mute" style="margin:0 0 16px">Tryk på en ret for at tage den ud af eller ind i lodtrækningen. Tryk på ☆ for at gøre den til favorit. Tegningerne er illustrationer, ikke fotos.</p>
+ <p class="mute" style="margin:0 0 16px">Tryk på en ret for at tage den ud af eller ind i tromlen. ☆ gør den til favorit, og "+ Uge" sætter den på en bestemt dag.</p>
+ <input id="gq" class="gq" type="search" placeholder="Søg efter en ret …" aria-label="Søg i retter" autocomplete="off">
  <div class="grid" id="grid"></div>
 </section>
 
@@ -325,8 +329,8 @@ small,.mute{color:var(--mute)}
 #modalx{position:absolute;top:12px;right:12px;width:44px;padding:0;background:var(--sun2);color:var(--ink);font-size:22px}
 @media(max-width:600px){
  body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
- .tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:9;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -6px 20px rgba(0,0,0,.08)}
- .tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:60px;font-size:11px;font-weight:700;color:var(--mute);text-decoration:none;position:relative}
+ .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:9;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -6px 20px rgba(0,0,0,.08)}
+ .tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:60px;font-size:12px;font-weight:700;color:var(--mute);text-decoration:none;position:relative}
  .tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
  .tabs a.on{color:var(--tom)}
  .tabs a.on::before{content:"";position:absolute;top:0;left:22%;right:22%;height:3px;border-radius:0 0 3px 3px;background:var(--tom)}
@@ -388,14 +392,104 @@ small,.mute{color:var(--mute)}
 
 </style>
 
+
+<style>
+/* ---- fælles knapper og layout (justeret) ---- */
+button{border-radius:12px;font-size:15px}
+.ghost,.dc .act button,.pce button,.chip,.algb,.mini,.pers,.fav{border-radius:12px}
+.ghost{background:#33322f;border:1px solid var(--line);color:var(--ink);min-height:44px;padding:0 16px;font-weight:700}
+.big{min-height:52px;font-size:17px;border-radius:14px;padding:0 24px}
+.ctl{gap:10px}
+.pers{min-height:52px;padding:4px 4px 4px 14px;gap:4px}
+.pers button{width:40px;min-height:40px;border-radius:10px;background:#46443f;flex:none}
+.fav{min-height:52px;padding:0 14px}
+.algb{min-height:40px;border-radius:10px;padding:0 12px}
+.add-b,.fbtn .go,.imp{border-radius:12px;min-height:44px;font-weight:700}
+.head{align-items:center}
+.head .ctl button{min-height:44px}
+/* top-bar */
+.top{position:sticky;top:0;z-index:20;background:rgba(31,30,29,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.topi{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:54px}
+.brand{font-family:"Bowlby One",Impact,sans-serif;font-size:20px;color:var(--ink);text-decoration:none}
+.topn{display:flex;gap:4px;align-items:center}
+.topn a{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:10px;color:var(--mute);text-decoration:none;font-weight:700;font-size:14px}
+.topn a.on,.topn a:hover{color:var(--ink);background:#33322f}
+.topn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.hero{padding:22px 0 28px}
+/* tromlen: kompakt, billede og tekst side om side */
+.machine{padding:12px;border-radius:22px;box-shadow:0 6px 0 #121110}
+.bulbs{inset:5px;border-radius:19px}
+.win{display:grid;grid-template-columns:minmax(0,46%) minmax(0,1fr);align-items:center;min-height:0}
+.win svg{aspect-ratio:4/3;height:auto}
+.win .lab{position:static;background:none;text-align:left;padding:10px 14px}
+.win .recs{justify-content:flex-start}
+.win .rec{background:none;border:0;padding:0;min-height:32px;color:var(--tom);font-weight:800;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.win .nm{font-size:clamp(20px,2.6vw,28px)}
+/* ugekort: mindre billede, mere info */
+.dc .art{aspect-ratio:16/10;border:0;padding:0;border-radius:0;width:100%;min-height:0;cursor:pointer;background:var(--sun2)}
+.nml{background:none;border:0;padding:0;min-height:0;font:inherit;color:inherit;text-align:left;cursor:pointer;font-weight:800}
+.dc .rec{background:none;border:0;padding:0;min-height:32px;text-align:left;color:var(--tom);font-weight:800;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.dc .act{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.dc .act button{min-height:40px;font-size:14px;background:#33322f;border:1px solid var(--line);color:var(--ink);padding:0 4px}
+.dc .act button:only-child{grid-column:1/-1}
+.dc .act .on{background:var(--tom);border-color:var(--tom);color:var(--on)}
+.dc .bd{gap:4px}
+.star{width:34px;min-height:34px;font-size:18px;top:6px;right:6px}
+.empty{padding:6px 0;flex:0}
+/* retter: søg + kort */
+.wk h3{font-size:15px;margin:14px 0 6px;color:var(--mute)}
+.wk{display:none}
+.mrow{display:grid;grid-template-columns:3em minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:left;background:#2a2927;border:1px solid var(--line);color:var(--ink);min-height:46px;padding:0 12px;margin-bottom:6px;font-weight:400}
+.mrow b{color:var(--tom)}
+.mrow small{color:var(--mute)}
+@media(max-width:600px){.wk{display:block}}
+.gq{display:block;width:100%;font:inherit;font-size:16px;min-height:46px;border-radius:12px;border:1px solid var(--line);background:#2a2927;color:var(--ink);padding:0 14px;margin:0 0 12px}
+.pce{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr))}
+.pce button{border-radius:0;min-height:38px;font-size:13px}
+/* modal: vælg ret */
+.pdays{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+#pq{display:block;width:100%;font:inherit;font-size:16px;min-height:46px;border-radius:12px;border:1px solid var(--line);background:#1f1e1d;color:var(--ink);padding:0 14px}
+.plist{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.pitem{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;align-items:center;text-align:left;background:#33322f;border:1px solid var(--line);color:var(--ink);padding:6px 10px 6px 6px;min-height:56px;font-weight:400}
+.pitem b{display:block;font-size:15px}
+.pitem small{color:var(--mute);font-size:13px}
+.pth{display:block;border-radius:8px;overflow:hidden;background:var(--sun2)}
+.mlinks{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:16px}
+.mlinks a{color:var(--tom);font-weight:700}
+.mbox ol,.mbox ul{padding-left:22px}
+@media(max-width:760px){.topn .dsk{display:none}.topn .ti span{display:none}.topn a{padding:0 10px;min-height:44px}.topn svg{width:22px;height:22px}}
+@media(max-width:600px){
+ .hero h1,.hero p{display:none}
+ .hero{padding:12px 0 16px}
+ .hero .wrap{gap:12px}
+ body.t-tombola #tombola{min-height:0;display:block}
+ .machine{padding:8px;border-radius:18px}
+ .win svg{aspect-ratio:4/3}
+ .win .lab{padding:8px 10px}
+ .win .nm{font-size:20px}
+ .win .vr{font-size:13px}
+ .big{min-height:52px}
+ .pers{flex:1 1 calc(50% - 5px)}
+ .fav{flex:1 1 100%}
+ .dc{display:grid;grid-template-columns:96px minmax(0,1fr);border-radius:14px}
+ .dh{grid-column:1/-1;font-size:20px;padding:10px 12px 8px}
+ .artw{height:auto;padding:10px 0 10px 10px}
+ .dc .art{aspect-ratio:1/1;height:auto;min-height:0;border-radius:10px;overflow:hidden;display:block}
+ .dc .art svg{height:100%;width:100%}
+ .dc .bd{padding:10px 12px 12px}
+ .dc .nm{font-size:16px}
+ .star{top:14px;left:14px;right:auto;width:30px;min-height:30px;font-size:16px}
+ .pc .star{left:auto;right:6px;top:6px}
+ .dc .act button{min-height:40px;font-size:14px}
+ .tag,.algt{font-size:12.5px}
+}
+</style>
 <div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-label="Opskrift"><div class="mbox"><button type="button" id="modalx" aria-label="Luk">×</button><div id="modalc"></div></div></div>
 <nav class="tabs" id="tabs" aria-label="Sektioner">
  <a href="#tombola" data-t="tombola"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/></svg>Tombola</a>
  <a href="#uge" data-t="uge"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Ugeplan</a>
  <a href="#liste" data-t="liste"><svg viewBox="0 0 24 24"><path d="M9 7h11M9 12h11M9 17h11"/><circle cx="5" cy="7" r="1"/><circle cx="5" cy="12" r="1"/><circle cx="5" cy="17" r="1"/></svg>Indkøb<b id="badge"></b></a>
  <a href="#pris" data-t="pris"><svg viewBox="0 0 24 24"><path d="M5 19V11M12 19V5M19 19v-6"/></svg>Pris</a>
- <a href="#retter" data-t="retter"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>Retter</a>
- <a href="#indstillinger" data-t="indstillinger"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>Indstil.</a>
 </nav>
 <script>
 {
@@ -408,7 +502,7 @@ schn:['Svinekød i skiver til schnitzel','g',600,50,'k'],chor:['Chorizo og serra
 kart:['Kartofler','g',2000,20,'g'],sodk:['Søde kartofler','g',1000,25,'g'],log:['Løg','g',1000,8,'g'],hvl:['Hvidløg','stk',3,8,'g'],gul:['Gulerødder','g',1000,10,'g'],
 porre:['Porrer','stk',1,8,'g'],broc:['Broccoli','stk',1,15,'g'],blom:['Blomkål','stk',1,18,'g'],jord:['Jordskokker','g',500,25,'g',1],pebf:['Peberfrugter','stk',3,20,'g'],
 agurk:['Agurk','stk',1,10,'g'],tomf:['Tomater','g',500,18,'g'],salat:['Salat','stk',1,15,'g'],cit:['Citron','stk',1,4,'g'],svamp:['Champignon','g',250,15,'g'],
-aub:['Aubergine','stk',1,10,'g'],basil:['Frisk basilikum','stk',1,18,'g',1],pers:['Persille','stk',1,12,'g'],
+aub:['Aubergine','stk',1,10,'g'],spidk:['Spidskål','stk',1,12,'g'],basil:['Frisk basilikum','stk',1,18,'g',1],pers:['Persille','stk',1,12,'g'],
 aeg:['Æg','stk',10,30,'m'],maelk:['Mælk','l',1,13,'m'],flode:['Madlavningsfløde','ml',250,12,'m'],smor:['Smør','g',250,22,'m'],ost:['Revet ost','g',400,30,'m'],
 osts:['Skiveost','g',300,30,'m'],parm:['Parmesan','g',100,25,'m'],mozz:['Mozzarella','stk',1,8,'m'],cf:['Creme fraiche','g',200,10,'m'],yog:['Yoghurt naturel','l',1,15,'m'],
 feta:['Feta','g',200,15,'m'],flost:['Flødeost','g',200,15,'m'],manch:['Manchego','g',150,30,'m',1],tdej:['Tærtedej','stk',1,15,'m'],filo:['Filodej','g',400,20,'m',1],pdej:['Pizzadej','stk',1,12,'m'],
@@ -468,7 +562,12 @@ const D=[
  {n:'Pasta alla Norma',c:['#f2cf73','#a92e1d'],i:{pas:500,aub:2,tom:2,hvl:1,basil:1,mozz:1},b:'olivenolie'},
  {n:'Cacio e pepe',c:['#f4dc8e','#f6ecd2'],i:{spag:500,parm:200},b:'sort peber'},
  {n:'Aglio, olio e peperoncino',c:['#f2cf73','#f2cf73'],i:{spag:500,hvl:1,pers:1},b:'olivenolie, chili'}]},
-{n:'Onepot pasta',k:'pasta',x:'onepot',c:['#f2cf73','#d9603e'],i:{pas:500,tom:2,flode:250,spin:450,hvl:1,bouil:1,parm:50,bac:150},b:'olie'},
+{n:'One pot pasta',sid:'b:onepot-pasta',k:'pasta',x:'onepot',c:['#f2cf73','#d9603e'],v:[
+ {n:'One pot pasta med bacon og spinat',i:{pas:500,tom:2,flode:250,spin:450,hvl:1,bouil:1,parm:50,bac:150},b:'olie'},
+ {n:'One pot cajun pasta med kylling',c:['#f2cf73','#c8572a'],i:{pas:500,kyl:500,flode:250,tom:1,pebf:1,bouil:1,ost:100,hvl:1},b:'cajunkrydderi, olie'},
+ {n:'One pot cheeseburger-pasta',c:['#f2cf73','#a8471f'],i:{pas:500,oks:500,tom:1,flode:250,ost:200,log:100,bouil:1},b:'sennep, ketchup, paprika'},
+ {n:'One pot pasta med kødboller',c:['#f2cf73','#b8331c'],x:'balls',i:{pas:500,oks:500,aeg:1,rasp:1,tom:2,parm:50,bouil:1,hvl:1},b:'oregano, olie'},
+ {n:'One pot pasta primavera',c:['#f2cf73','#7cae4a'],i:{pas:500,broc:1,aert:250,pebf:1,flode:250,parm:50,bouil:1,hvl:1,cit:1},b:'olivenolie'}]},
 {n:'Fish ’n’ chips',k:'fries',x:'fish',i:{torsk:800,pom:1000,aert:500,cit:1},b:'mel, remoulade'},
 {n:'Hotdogs',k:'hotdog',i:{pols:8,pboll:8,rlog:1,sylt:1},b:'ketchup, sennep, remoulade'},
 {n:'Ramen',k:'bowl',x:'ramen',c:['#d9a35a'],i:{nud:400,aeg:4,kyl:500,bouil:2,porre:1,svamp:250,majs:1},b:'soja, ingefær'},
@@ -481,11 +580,21 @@ const D=[
  {n:'Gnocchi i cremet svampesauce',c:['#cdb08a'],i:{gno:1000,svamp:500,flode:250,parm:50,hvl:1},b:'timian, olie'},
  {n:'Gnocchi i cremet tomatsauce',c:['#d8643f'],i:{gno:1000,tom:1,flode:250,parm:50,spin:450,hvl:1},b:'olie'},
  {n:'Gnocchi med pesto og cherrytomater',c:['#6d9a3a'],i:{gno:1000,pesto:1,tomf:250,parm:50},b:'olivenolie'}]},
-{n:'Risotto',k:'risotto',i:{rris:350,svamp:500,log:100,parm:100,smor:50,bouil:2},b:'hvidvin (kan undværes)'},
+{n:'Risotto',sid:'b:risotto',k:'risotto',c:['#efe0b4'],v:[
+ {n:'Svamperisotto',i:{rris:350,svamp:500,log:100,parm:100,smor:50,bouil:2},b:'hvidvin (kan undværes)'},
+ {n:'Tomatrisotto med mozzarella',c:['#e4a07a'],i:{rris:350,tom:1,log:100,parm:50,mozz:1,bouil:2,basil:1,hvl:1},b:'olivenolie'},
+ {n:'Citronrisotto med kylling',c:['#f3e7b8'],i:{rris:350,kyl:400,log:100,parm:100,smor:50,bouil:2,cit:2},b:'hvidvin (kan undværes)'},
+ {n:'Safranrisotto',c:['#f2cc5a'],i:{rris:350,log:100,parm:100,smor:75,bouil:2},b:'safran, hvidvin (kan undværes)'},
+ {n:'Ærterisotto med bacon',c:['#d9e0a8'],i:{rris:350,bac:150,aert:250,log:100,parm:75,smor:50,bouil:2},b:'hvidvin (kan undværes)'}]},
 {n:'Hel kylling',k:'chicken',i:{helk:1,kart:1500,gul:500,cit:1,salat:1,smor:50},b:'timian, olie'},
 {n:'Tapas',k:'board',x:'tapas',i:{chor:300,manch:150,oliv:1,flute:2,tomf:500,kart:1000,aeg:6},b:'olivenolie, hvidløg'},
 {n:'Shepherd’s pie',k:'shep',i:{oks:600,log:200,gul:300,aert:250,kart:1500,maelk:.2,smor:50,pure:1,bouil:1},b:'worcestershiresauce'},
-{n:'Hvid fisk',k:'fillet',x:'fish',x2:'pot',i:{torsk:800,kart:1000,smor:100,cit:1,broc:1,pers:1},b:'salt og peber'},
+{n:'Hvid fisk',sid:'b:hvid-fisk',k:'fillet',x:'fish',x2:'pot',v:[
+ {n:'Torsk med sennepssauce',i:{torsk:800,kart:1000,smor:50,flode:250,broc:1},b:'grov sennep'},
+ {n:'Bagt torsk med citron, spidskål og ris',x2:'rice',i:{torsk:800,ris:300,spidk:1,cit:1,smor:50},b:'olie'},
+ {n:'Torsk med persillesovs og kartofler',i:{torsk:800,kart:1000,smor:50,maelk:.5,pers:1,gul:300},b:'mel'},
+ {n:'Fiskepakker med torsk og grønt',i:{torsk:800,gul:200,porre:1,cit:1,smor:50,kart:1000},b:'dild, hvidvin (kan undværes)'},
+ {n:'Fisketacos med torsk',i:{torsk:600,tort:8,salat:1,cf:200,cit:1,majs:1,spidk:1},b:'paprika, spidskommen, mel'}]},
 {n:'Honning- og hvidløgsglaseret laks',k:'fillet',x:'honey',x2:'rice',i:{laks:500,honn:1,hvl:1,ris:300,broc:1},b:'soja'},
 {n:'Nudelret',k:'wok',x:'nud',c:['#e8462e','#5aa845','#f08a3a'],i:{nud:400,kyl:400,wokg:750,aeg:2,jnod:100},b:'soja, lime'},
 {n:'Kylling i sennepssauce',k:'fillet',x:'chick',x2:'pot',c:['#e9c08a','#f2d34f'],i:{kyl:800,flode:500,kart:1000,broc:1},b:'dijonsennep'},
@@ -523,7 +632,7 @@ const M={
 'Maffe':[['gryde','kylling'],'','g:mafé senegalesisk jordnøddegryde opskrift'],
 'Pasta med kødboller':[['pasta','hakket'],'','spaghetti i tomatsauce med kødboller'],
 'Pastaret':[['pasta'],'',''],
-'Onepot pasta':[['pasta'],'','one pot pasta'],
+'One pot pasta':[['pasta'],'',''],
 'Fish ’n’ chips':[['fastfood','fisk'],'torsk','g:fish and chips opskrift'],
 'Hotdogs':[['fastfood'],'','g:hjemmelavede hotdogs opskrift'],
 'Ramen':[['suppe','asiatisk','kylling'],'','ramen med sprød kylling'],
@@ -545,7 +654,7 @@ const M={
 };
 D.forEach(d=>{const m=M[d.n]||[[],'',''];d.g=m[0];d.f=m[1];d.id=d.sid||'b:'+d.n.toLowerCase().replace(/[^a-z0-9æøå]+/g,'-')});
 /* tilberedningstid i minutter (samlet tid, vejledende) */
-const TM={"McDonald's":20,'Bestilt fra pizzeria':30,'Hjemmelavet':60,'Hjemmelavet burger':35,'Tomatsuppe':35,'Kartoffel-porresuppe':40,'Jordskokkesuppe':45,'Blomkålssuppe':40,'Hønsekødssuppe':120,'Mexicanske pandekager':30,'Laks med pasta og broccoli':25,'Pasta med kødsovs':45,'Lasagne':90,'Pitabrød med fyld':30,'Paprikash':50,'Goulasch':120,'Tærte':60,'Spinatvafler':35,'Spinatpandekager':35,'Nuggets med pommes':25,'Risengrød':60,'Frikadeller':45,'Fiskefrikadeller':35,'Wok':25,'Burek med kød':75,'Sirnica med ost':70,'Zeljanica med spinat':70,'Rugbrød':15,'Byg selv sandwich/bagel':15,'Toast':15,'Cevapi':40,'Carbonara':20,'Maffe':60,'Pasta med kødboller':45,'Spaghetti all’amatriciana':30,'Spaghetti alla puttanesca':25,'Trofie al pesto genovese':25,'Pasta alla Norma':40,'Cacio e pepe':15,'Aglio, olio e peperoncino':15,'Onepot pasta':25,'Fish ’n’ chips':45,'Hotdogs':20,'Ramen':45,'Butter chicken':45,'Grill':45,'Rissalat':30,'Gyoza i fad':35,'Bagt gnocchi med tomat og mozzarella':35,'Gnocchi i cremet svampesauce':25,'Gnocchi i cremet tomatsauce':25,'Gnocchi med pesto og cherrytomater':20,'Risotto':40,'Hel kylling':90,'Tapas':30,'Shepherd’s pie':75,'Hvid fisk':35,'Honning- og hvidløgsglaseret laks':25,'Nudelret':25,'Kylling i sennepssauce':35,'Marry me chicken':35,'Wienerschnitzel':40};
+const TM={"McDonald's":20,'Bestilt fra pizzeria':30,'Hjemmelavet':60,'Hjemmelavet burger':35,'Tomatsuppe':35,'Kartoffel-porresuppe':40,'Jordskokkesuppe':45,'Blomkålssuppe':40,'Hønsekødssuppe':120,'Mexicanske pandekager':30,'Laks med pasta og broccoli':25,'Pasta med kødsovs':45,'Lasagne':90,'Pitabrød med fyld':30,'Paprikash':50,'Goulasch':120,'Tærte':60,'Spinatvafler':35,'Spinatpandekager':35,'Nuggets med pommes':25,'Risengrød':60,'Frikadeller':45,'Fiskefrikadeller':35,'Wok':25,'Burek med kød':75,'Sirnica med ost':70,'Zeljanica med spinat':70,'Rugbrød':15,'Byg selv sandwich/bagel':15,'Toast':15,'Cevapi':40,'Carbonara':20,'Maffe':60,'Pasta med kødboller':45,'Spaghetti all’amatriciana':30,'Spaghetti alla puttanesca':25,'Trofie al pesto genovese':25,'Pasta alla Norma':40,'Cacio e pepe':15,'Aglio, olio e peperoncino':15,'One pot pasta med bacon og spinat':25,'One pot cajun pasta med kylling':30,'One pot cheeseburger-pasta':30,'One pot pasta med kødboller':35,'One pot pasta primavera':25,'Fish ’n’ chips':45,'Hotdogs':20,'Ramen':45,'Butter chicken':45,'Grill':45,'Rissalat':30,'Gyoza i fad':35,'Bagt gnocchi med tomat og mozzarella':35,'Gnocchi i cremet svampesauce':25,'Gnocchi i cremet tomatsauce':25,'Gnocchi med pesto og cherrytomater':20,'Svamperisotto':40,'Tomatrisotto med mozzarella':40,'Citronrisotto med kylling':40,'Safranrisotto':35,'Ærterisotto med bacon':40,'Hel kylling':90,'Tapas':30,'Shepherd’s pie':75,'Torsk med sennepssauce':35,'Bagt torsk med citron, spidskål og ris':35,'Torsk med persillesovs og kartofler':35,'Fiskepakker med torsk og grønt':35,'Fisketacos med torsk':30,'Honning- og hvidløgsglaseret laks':25,'Nudelret':25,'Kylling i sennepssauce':35,'Marry me chicken':35,'Wienerschnitzel':40};
 D.forEach(d=>{if(TM[d.n])d.tm=TM[d.n];(d.v||[]).forEach(v=>{if(TM[v.n])v.tm=TM[v.n]})});
 const tmOf=(d,v)=>(v&&v.tm)||d.tm||40;
 const tmTxt=m=>m>=60?(m%60?`${Math.floor(m/60)} t ${m%60} min`:`${m/60} time${m>=120?'r':''}`):`${m} min`;
@@ -586,7 +695,10 @@ const RL={
 'Pasta alla Norma':['pasta-alla-norma','pasta-alla-norma'],
 'Cacio e pepe':['cacio-e-pepe','cacio-e-pepe'],
 'Aglio, olio e peperoncino':['pasta-aglio-e-olio','spaghetti-aglio-e-olio'],
-'Onepot pasta':['one-pot-pasta','one-pot-cajun-pasta-med-kylling'],
+'One pot pasta med bacon og spinat':['one-pot-pasta',''],
+'One pot cajun pasta med kylling':['','one-pot-cajun-pasta-med-kylling'],
+'One pot cheeseburger-pasta':['','one-pot-cheese-burger-pasta'],
+'One pot pasta med kødboller':['one-pot-pasta-koedboller',''],
 'Fish ’n’ chips':['','fish-and-chips'],
 'Hotdogs':['hjemmelavede_hotdogs','klassisk-gourmet-hotdog'],
 'Ramen':['ramen-med-sproed-kylling',''],
@@ -596,16 +708,20 @@ const RL={
 'Bagt gnocchi med tomat og mozzarella':['bagt-gnocchi-med-tomater','bagt-gnocchi-med-krydret-tomatsauce'],
 'Gnocchi i cremet svampesauce':['gnocchi-i-svampesauce','gnocchi-med-cremet-troeffelsauce'],
 'Gnocchi i cremet tomatsauce':['','gnocchi-i-cremet-tomatsauce'],
-'Risotto':['risotto-med-svampe','risotto-med-svampe-og-spinat'],
+'Svamperisotto':['risotto-med-svampe','risotto-med-svampe-og-spinat'],
+'Tomatrisotto med mozzarella':['tomatrisotto',''],
+'Safranrisotto':['safranrisotto',''],
 'Hel kylling':['helstegt-kylling',''],
 'Shepherd’s pie':['','klassisk-shepherds-pie'],
-'Hvid fisk':['torsk-med-sennepssauce','bagt-torsk-med-citron-spidskaal-og-ris'],
+'Torsk med sennepssauce':['torsk-med-sennepssauce','kogt-torsk-med-sennepssauce'],
+'Bagt torsk med citron, spidskål og ris':['','bagt-torsk-med-citron-spidskaal-og-ris'],
+'Fisketacos med torsk':['','nordiske-fiske-tacos'],
 'Nudelret':['','nudler-med-hakket-kylling-og-karry'],
 'Kylling i sennepssauce':['kylling-cremet-sennepssauce','kylling-i-cremet-sennepssauce'],
 'Marry me chicken':['marry-me-chicken','marry-me-chicken-pasta'],
 'Wienerschnitzel':['wienerschnitzel','klassisk-wienerschnitzel-med-hele-svineriet']
 };
-const GQ={'Gnocchi med pesto og cherrytomater':'gnocchi pesto cherrytomater','Burek med kød':'burek med kød','Sirnica med ost':'sirnica','Zeljanica med spinat':'zeljanica','Cevapi':'cevapi','Maffe':'mafé jordnøddegryde','Grill':'grillpølser og koteletter','Tapas':'tapas hjemme','Honning- og hvidløgsglaseret laks':'honning hvidløg laks','Bestilt fra pizzeria':'','Pita/burek fra Bosnien':'burek'};
+const GQ={'Citronrisotto med kylling':'citronrisotto kylling','Ærterisotto med bacon':'ærterisotto bacon','Torsk med persillesovs og kartofler':'torsk persillesovs','Fiskepakker med torsk og grønt':'fiskepakker torsk ovn','One pot pasta primavera':'one pot pasta primavera','Gnocchi med pesto og cherrytomater':'gnocchi pesto cherrytomater','Burek med kød':'burek med kød','Sirnica med ost':'sirnica','Zeljanica med spinat':'zeljanica','Cevapi':'cevapi','Maffe':'mafé jordnøddegryde','Grill':'grillpølser og koteletter','Tapas':'tapas hjemme','Honning- og hvidløgsglaseret laks':'honning hvidløg laks','Bestilt fra pizzeria':'','Pita/burek fra Bosnien':'burek'};
 function recipe(d,v){
  const vn=v&&v.n,out=[];
  if(d.waste)return [{u:'#opskrift',t:'Læs opskriften i appen',inapp:true}];
@@ -764,7 +880,7 @@ function art(d,vi){
  case 'gnocchi':
   s+=dish(c[0]&&c[0]!=='#c33'?c[0]:'#c63a1f')+sc(18,100,86,60,30,(x,y)=>E(x,y,9,6,'#f1d9a0','stroke="#d2ae68" stroke-width="1"')+Pa(`M${f1(x-4)} ${f1(y-2)}l0 4M${f1(x)} ${f1(y-3)}l0 6M${f1(x+4)} ${f1(y-2)}l0 4`,'none','stroke="#d2ae68" stroke-width="1"'))+sc(6,100,84,50,24,(x,y)=>E(x,y,rr(10,15),rr(7,10),'#fffaf0'))+sc(6,100,84,54,26,(x,y)=>leaf(x,y,'#2f7d32'));break;
  case 'risotto':
-  s+=plate()+E(100,80,56,33,'#efe0b4')+sc(50,100,80,50,29,(x,y)=>E(x,y,2.4,1.4,'#fff7de',rot(x,y,rr(0,180))))+sc(7,100,78,40,22,(x,y)=>Pa(`M${f1(x-7)} ${f1(y)}Q${f1(x)} ${f1(y-12)} ${f1(x+7)} ${f1(y)}Z`,'#a77a52')+Rc(x-2,y,4,6,1,'#d9c0a0'))+sc(6,100,80,36,20,(x,y)=>Rc(x-5,y-1,10,3,1,'#fffdf2',rot(x,y,rr(-40,40))))+sc(8,100,80,40,22,(x,y)=>Ci(x,y,1.6,'#3f8f3a'));break;
+  s+=plate()+E(100,80,56,33,c[0]&&c[0]!=='#c33'?c[0]:'#efe0b4')+sc(50,100,80,50,29,(x,y)=>E(x,y,2.4,1.4,'#fff7de',rot(x,y,rr(0,180))))+sc(7,100,78,40,22,(x,y)=>Pa(`M${f1(x-7)} ${f1(y)}Q${f1(x)} ${f1(y-12)} ${f1(x+7)} ${f1(y)}Z`,'#a77a52')+Rc(x-2,y,4,6,1,'#d9c0a0'))+sc(6,100,80,36,20,(x,y)=>Rc(x-5,y-1,10,3,1,'#fffdf2',rot(x,y,rr(-40,40))))+sc(8,100,80,40,22,(x,y)=>Ci(x,y,1.6,'#3f8f3a'));break;
  case 'grill':
   s+=E(100,132,84,7,'rgba(60,35,10,.18)')+Rc(14,36,172,96,12,'#2a2624')+Rc(20,42,160,84,8,'#4a1d0c');
   for(let i=0;i<9;i++)s+=Pa(`M${26+i*19} 42L${26+i*19} 126`,'none','stroke="#6d6560" stroke-width="3"');
@@ -833,7 +949,7 @@ const XTRA={'Opvaskemiddel':['h',15],'Opvasketabs':['h',45],'Vaskemiddel':['h',4
 const CAT2=[...CAT,['h','Husholdning'],['p','Personlig pleje']];
 const CATDEF={g:15,k:45,m:20,b:18,c:20,f:30,h:25,p:30};
 const KNOWN={};for(const [k,[n,u,pk,pr,c]] of Object.entries(I))KNOWN[n.toLowerCase()]=[n,c,pr,k];for(const [n,[c,pr]] of Object.entries(XTRA))if(!KNOWN[n.toLowerCase()])KNOWN[n.toLowerCase()]=[n,c,pr,''];
-const ALIAS={'løg':'log','rødløg':'log','hvidløg':'hvl','fed hvidløg':'hvl','gulerod':'gul','gulerødder':'gul','kartofler':'kart','kartoffel':'kart','porre':'porre','porrer':'porre','broccoli':'broc','blomkål':'blom','peberfrugt':'pebf','peberfrugter':'pebf','agurk':'agurk','tomat':'tomf','tomater':'tomf','salat':'salat','citron':'cit','champignon':'svamp','champignoner':'svamp','svampe':'svamp','aubergine':'aub','basilikum':'basil','persille':'pers','æg':'aeg','mælk':'maelk','sødmælk':'maelk','letmælk':'maelk','fløde':'flode','piskefløde':'flode','madlavningsfløde':'flode','smør':'smor','revet ost':'ost','ost':'ost','parmesan':'parm','mozzarella':'mozz','creme fraiche':'cf','crème fraiche':'cf','yoghurt':'yog','feta':'feta','flødeost':'flost','hakket oksekød':'oks','oksekød':'okst','hakket svinekød':'gris','hakket grisekød':'gris','hakket svine- og kalvekød':'gris','kyllingebryst':'kyl','kyllingebrystfilet':'kyl','kylling':'kyl','laks':'laks','laksefilet':'laks','torsk':'torsk','torskefilet':'torsk','bacon':'bac','pasta':'pas','spaghetti':'spag','penne':'pas','lasagneplader':'lpl','gnocchi':'gno','nudler':'nud','ris':'ris','jasminris':'ris','risottoris':'rris','grødris':'grisr','hakkede tomater':'tom','flåede tomater':'tom','tomatpuré':'pure','koncentreret tomatpuré':'pure','kokosmælk':'kok','peanutbutter':'jnod','majs':'majs','oliven':'oliv','kapers':'kap','rasp':'rasp','honning':'honn','pesto':'pesto','bouillon':'bouil','tortillas':'tort','pitabrød':'pita','burgerboller':'bboll','rugbrød':'rug','toastbrød':'toast','ærter':'aert','spinat':'spin','frossen spinat':'spin','jordskokker':'jord','søde kartofler':'sodk','filodej':'filo','tærtedej':'tdej','pizzadej':'pdej','pølser':'pols','chorizo':'chor','skinke':'skin','naan':'naan'};
+const ALIAS={'løg':'log','rødløg':'log','hvidløg':'hvl','fed hvidløg':'hvl','gulerod':'gul','gulerødder':'gul','kartofler':'kart','kartoffel':'kart','porre':'porre','porrer':'porre','broccoli':'broc','blomkål':'blom','peberfrugt':'pebf','peberfrugter':'pebf','agurk':'agurk','tomat':'tomf','tomater':'tomf','salat':'salat','citron':'cit','champignon':'svamp','champignoner':'svamp','svampe':'svamp','aubergine':'aub','spidskål':'spidk','basilikum':'basil','persille':'pers','æg':'aeg','mælk':'maelk','sødmælk':'maelk','letmælk':'maelk','fløde':'flode','piskefløde':'flode','madlavningsfløde':'flode','smør':'smor','revet ost':'ost','ost':'ost','parmesan':'parm','mozzarella':'mozz','creme fraiche':'cf','crème fraiche':'cf','yoghurt':'yog','feta':'feta','flødeost':'flost','hakket oksekød':'oks','oksekød':'okst','hakket svinekød':'gris','hakket grisekød':'gris','hakket svine- og kalvekød':'gris','kyllingebryst':'kyl','kyllingebrystfilet':'kyl','kylling':'kyl','laks':'laks','laksefilet':'laks','torsk':'torsk','torskefilet':'torsk','bacon':'bac','pasta':'pas','spaghetti':'spag','penne':'pas','lasagneplader':'lpl','gnocchi':'gno','nudler':'nud','ris':'ris','jasminris':'ris','risottoris':'rris','grødris':'grisr','hakkede tomater':'tom','flåede tomater':'tom','tomatpuré':'pure','koncentreret tomatpuré':'pure','kokosmælk':'kok','peanutbutter':'jnod','majs':'majs','oliven':'oliv','kapers':'kap','rasp':'rasp','honning':'honn','pesto':'pesto','bouillon':'bouil','tortillas':'tort','pitabrød':'pita','burgerboller':'bboll','rugbrød':'rug','toastbrød':'toast','ærter':'aert','spinat':'spin','frossen spinat':'spin','jordskokker':'jord','søde kartofler':'sodk','filodej':'filo','tærtedej':'tdej','pizzadej':'pdej','pølser':'pols','chorizo':'chor','skinke':'skin','naan':'naan'};
 const PIECE={log:150,gul:80,kart:120,tomf:100,jord:60,sodk:300,svamp:20,aub:300};
 const BASISW=/^(salt|peber|friskkværnet peber|salt og peber|olie|olivenolie|rapsolie|neutral olie|sukker|vand|eddike|oregano|timian|paprika|spidskommen|kanel|muskat|muskatnød|laurbærblad|chili|chiliflager|karry|gurkemeje|garam masala|tørret|hvedemel|mel|bagepulver|stødt)/;
 function matchItem(name){const t=name.toLowerCase().replace(/[^\p{L}\s-]/gu,' ').replace(/\s+/g,' ').trim();if(!t)return null;
@@ -889,7 +1005,7 @@ const WASTE={id:'waste',n:'Madspildsdag',waste:true,g:[],k:'pie',c:['#e8c46a','#
 const DD=id=>id==='waste'?WASTE:BY[id];
 
 /* ---------- tromlen ---------- */
-function showReel(id,vi,day){const d=DD(id);if(!d)return;const v=d.v?d.v[vi||0]:null;$('reelart').innerHTML=art(d,vi);$('reelnm').textContent=d.n;$('reelvr').textContent=d.waste?'':(v?v.n+' · ':'')+'⏱ '+tmTxt(tmOf(d,v));$('reelday').textContent=day;const rs=recipe(d,v),a=$('reelrec');a.textContent='';rs.forEach(r=>{const l=document.createElement('a');l.className='rec';l.href=r.u;if(r.inapp)l.dataset.wasteopen='1';else{l.target='_blank';l.rel='noopener'}l.textContent=r.t+(r.inapp?'':' ↗');a.append(l)})}
+function showReel(id,vi,day){const d=DD(id);if(!d)return;const v=d.v?d.v[vi||0]:null;$('reelart').innerHTML=art(d,vi);$('reelnm').textContent=d.n;$('reelvr').textContent=d.waste?'':(v?v.n+' · ':'')+'⏱ '+tmTxt(tmOf(d,v));$('reelday').textContent=day;const a=$('reelrec');a.textContent='';if(day!=='Klar til træk'){const l=document.createElement('button');l.type='button';l.className='rec';l.textContent='Se opskrift';l.onclick=()=>openRecipe(id,vi);a.append(l)}}
 const pool=()=>ALL.filter(d=>!st.off.includes(d.id)&&(!st.favOnly||st.fav.includes(d.id))&&safeV(d).length).map(d=>d.id);
 async function spin(day,pick){
  const ids=pool();
@@ -972,6 +1088,110 @@ function openWaste(){const r=wasteRecipe();
  $('modalc').innerHTML=`<h3>${esc(r.t)}</h3><p class="mute">Madspildsdag · ${r.tid} · til ${st.pers} pers. ${r.fallback?'Ugens indkøb giver ikke mange rester, så det her er en fleksibel grundopskrift – brug det I har.':`Bygget på ${r.count} rester fra ugens indkøb.`}</p><h4>Det skal du bruge</h4><ul>${(r.lines.length?r.lines:['Det, der er tilbage i køleskabet']).map(l=>`<li>${esc(l)}</li>`).join('')}<li>Olie, salt og peber</li></ul><h4>Sådan gør du</h4><ol>${r.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><p class="hint">Opskriften er lavet af appen ud fra jeres indkøbsliste. Tjek altid holdbarheden på resterne.</p>`;
  $('modal').hidden=false;$('modalx').focus()}
 
+/* ---------- appens egne opskrifter (fremgangsmåde). Ingredienserne tages fra rettens indkøb og skaleres til antal personer ---------- */
+const RCP={
+'Hjemmelavet':['Tænd ovnen på 250 °C (gerne med en bageplade eller sten i ovnen).','Rul pizzadejen ud tyndt på bagepapir.','Smør de hakkede tomater ud i et tyndt lag, og smag til med salt og oregano.','Fordel skinke, champignon i skiver, revet ost og mozzarella i stykker.','Bag pizzaen 8–12 min, til bunden er sprød og osten bobler.'],
+'Hjemmelavet burger':['Form oksekødet til 4 bøffer, lidt større end bollerne, og tryk en lille fordybning i midten. Krydr med salt og peber.','Bag pommes frites i ovnen efter anvisningen på posen.','Steg bøfferne på en meget varm pande 3–4 min på hver side. Læg en skive ost på det sidste minut.','Rist burgerbollerne let på snitfladen.','Byg burgerne med salat, tomat, agurk, løg og dressing, og server med pommes frites.'],
+'Tomatsuppe':['Hak løg og hvidløg, og skræl og skær gulerødderne i skiver.','Svits løg, hvidløg og gulerødder i lidt olie i en gryde i 5 min.','Tilsæt hakkede tomater, bouillon og ca. 5 dl vand, og lad det simre under låg i 20 min.','Blend suppen glat, rør fløden i, og smag til med salt, peber og en knivspids sukker.','Server med lun flute.'],
+'Kartoffel-porresuppe':['Skræl kartoflerne og skær dem i tern. Rens porrerne og skær dem i ringe.','Steg baconen sprød i en gryde, og tag den op.','Svits porrerne i baconfedtet 3–4 min, tilsæt kartofler, bouillon og ca. 1 liter vand.','Kog suppen 20 min, til kartoflerne er møre, og blend den – helt eller delvist.','Rør fløden i, smag til med salt og peber, og drys bacon over. Server med flute.'],
+'Jordskokkesuppe':['Skrub jordskokkerne godt (de skal ikke skrælles) og skær dem i stykker. Skræl kartoflen og hak løget.','Svits løg i lidt olie, tilsæt jordskokker, kartoffel, bouillon og ca. 1 liter vand.','Kog suppen ca. 25 min, til alt er mørt.','Blend den helt glat, rør fløden i, og smag til med salt og peber.','Server med flute og evt. sprødstegte jordskokskiver på toppen.'],
+'Blomkålssuppe':['Del blomkålen i små buketter, skræl kartoflen og skær i tern, og hak løget.','Svits løget i lidt olie, tilsæt blomkål, kartoffel, bouillon og ca. 1 liter vand.','Kog suppen ca. 20 min, til grøntsagerne er møre.','Blend suppen glat, rør fløden i, og smag til med salt, peber og muskatnød.','Server med lun flute.'],
+'Hønsekødssuppe':['Læg kyllingen i en stor gryde, dæk med koldt vand, og bring det i kog. Skum af.','Tilsæt bouillon, et par gulerødder og det grønne af porrerne, og lad det simre under låg i 1–1½ time.','Imens: smelt smørret, rør mel i, og bag op med ca. 2 dl af suppen. Rør æggene i én ad gangen – det er melbollerne. Sæt små skefulde i kogende saltvand, til de flyder op.','Tag kyllingen op, pil kødet af, og si suppen. Kog de resterende gulerødder og porrer i skiver i suppen 8–10 min.','Kom kød og melboller i, og smag til med salt og peber.'],
+'Mexicanske pandekager':['Hak løg (hvis I bruger det) og peberfrugt i tern.','Brun oksekødet på en pande, tilsæt tacokrydderi og en sjat vand, og lad det simre 5 min.','Varm tortillas i ovn eller på en tør pande.','Sæt fyldet på bordet: kød, salat, peberfrugt, majs, salsa, creme fraiche og revet ost.','Fyld og rul selv ved bordet.'],
+'Laks med pasta og broccoli':['Kog pastaen efter anvisningen. Kom broccolibuketterne i gryden de sidste 3 min.','Skær laksen i tern, og krydr med salt og peber.','Steg laksen 3–4 min i lidt olie, til den lige er gennemstegt.','Hæld fløden på panden, riv citronskal i, og pres lidt citronsaft i. Lad det simre 2 min.','Vend pasta og broccoli i saucen, og drys med revet parmesan.'],
+'Pasta med kødsovs':['Hak løg og hvidløg, og riv eller hak gulerødderne fint.','Brun oksekødet godt i en gryde, tilsæt løg, hvidløg og gulerødder, og svits 3–4 min.','Tilsæt tomatpuré, hakkede tomater og lidt oregano, og lad sovsen simre under låg i mindst 20 min.','Kog spaghettien efter anvisningen.','Smag sovsen til med salt og peber, og server med pasta og revet parmesan.'],
+'Lasagne':['Lav kødsovs: brun oksekødet, tilsæt hakket løg og revne gulerødder, tomatpuré og hakkede tomater, og lad det simre 20 min. Smag til.','Lav bechamel: smelt smørret, rør 3 spsk mel i, og pisk mælken i lidt ad gangen. Kog op under omrøring, og smag til med salt, peber og muskatnød.','Tænd ovnen på 200 °C.','Lag i et fad: kødsovs, lasagneplader, bechamel – gentag 3 gange, og slut med bechamel og revet ost.','Bag lasagnen 40–45 min, til den er gylden. Lad den hvile 10 min, og server med salat.'],
+'Pitabrød med fyld':['Skær kyllingen i strimler, og krydr med salt, peber og gerne lidt paprika og spidskommen.','Steg kyllingen gylden og gennemstegt på en pande.','Rør yoghurten med lidt revet agurk, salt og evt. hvidløg til dressing.','Varm pitabrødene i ovn eller brødrister, og skær tomat, agurk, peberfrugt og salat.','Fyld pitabrødene ved bordet.'],
+'Paprikash':['Skær kyllingen i stykker og løget i tern. Skær peberfrugterne i strimler.','Brun kyllingen i lidt olie i en gryde, og tag den op.','Svits løg og peberfrugt 5 min, rør 2 spsk paprika i, og tilsæt hakkede tomater og en sjat vand.','Kom kyllingen tilbage, og lad det simre under låg i 25 min.','Kog risene. Rør creme fraiche i gryden til sidst, smag til med salt og peber, og server med ris.'],
+'Goulasch':['Skær løget i tern og peberfrugterne i stykker.','Brun oksekødet i portioner i en gryde, og tag det op.','Svits løgene bløde, rør 2 spsk paprika og lidt kommen i, og tilsæt tomatpuré, hakkede tomater og ca. 5 dl vand.','Kom kødet tilbage, og lad gryden simre under låg i 1½ time, til kødet er mørt. Tilsæt peberfrugt de sidste 20 min.','Kog kartoflerne, smag gryden til med salt og peber, og server.'],
+'Tærte':['Tænd ovnen på 200 °C, og læg tærtedejen i en tærteform. Prik bunden med en gaffel, og forbag den 10 min.','Steg baconen sprød, og svits porren i ringe et par minutter.','Pisk æg og fløde sammen med salt og peber.','Fordel bacon, porre og revet ost i tærtebunden, og hæld æggemassen over.','Bag tærten 30–35 min, til den er stivnet og gylden. Server med salat.'],
+'Spinatvafler':['Tø spinaten op, og pres vandet godt ud.','Rør en dej af ca. 2½ dl mel, mælk, æg, smeltet smør, spinat og 1 tsk salt. Lad den hvile 10 min.','Varm vaffeljernet, smør det let, og bag vaflerne gyldne og sprøde.','Server med skinke, creme fraiche og salat.'],
+'Spinatpandekager':['Tø spinaten op, og pres vandet godt ud.','Blend mælk, æg, ca. 2 dl mel, spinat og 1 tsk salt til en jævn dej. Lad den hvile 10 min.','Bag tynde pandekager i lidt smør på en pande ved middel varme.','Fyld dem med skinke, creme fraiche og salat, og rul dem sammen.'],
+'Nuggets med pommes':['Tænd ovnen efter anvisningen på poserne.','Fordel pommes frites og nuggets på hver sin bageplade med bagepapir.','Bag dem efter anvisningen – vend dem halvvejs.','Skær gulerødder og agurk i stave imens, og server med ketchup.'],
+'Risengrød':['Kom grødris og 2 dl vand i en tykbundet gryde, og kog 2 min under omrøring.','Tilsæt mælken, og bring det i kog under omrøring.','Skru helt ned, læg låg på, og lad grøden trække i ca. 45 min. Rør jævnligt, så den ikke brænder på.','Smag til med salt, og server med en smørklat, kanel og sukker.'],
+'Frikadeller':['Hak løget meget fint, og rør det i farsen med æg, ca. 3 spsk mel, mælk, 1½ tsk salt og peber. Lad farsen hvile 15 min.','Kog kartoflerne imens.','Form frikadeller med en ske, og steg dem i smør ved middel varme ca. 5 min på hver side.','Server med kartofler, rødkål og evt. brun sovs.'],
+'Fiskefrikadeller':['Kog kartofler og gulerødder.','Form fiskefarsen til frikadeller med en ske dyppet i vand.','Steg dem i smør og lidt olie ved middel varme 4–5 min på hver side, til de er gyldne.','Server med kartofler, gulerødder, citronbåde, rugbrød og remoulade.'],
+'Wok':['Kog risene.','Skær kyllingen i tynde strimler, og hak hvidløget.','Steg kyllingen ved høj varme i en wok eller stor pande, og tag den op.','Steg wokgrøntsagerne og hvidløg 3–4 min, kom kyllingen tilbage, og smag til med sojasauce.','Server med ris.'],
+'Burek med kød':['Tænd ovnen på 200 °C. Steg oksekødet med hakket løg, og smag til med salt og peber. Lad det køle lidt af.','Læg 2–3 filoplader oven på hinanden, og pensl let med olie mellem lagene.','Fordel en stribe fyld langs den ene kant, og rul til en pølse.','Sno pølserne til en spiral i en smurt form, og pensl toppen med olie.','Bag i 35–40 min, til burek er gylden og sprød. Server med yoghurt.'],
+'Sirnica med ost':['Tænd ovnen på 200 °C. Rør smuldret feta sammen med æggene.','Læg 2–3 filoplader oven på hinanden med lidt olie imellem.','Fordel en stribe ostefyld langs den ene kant, og rul til en pølse.','Sno pølserne til en spiral i en smurt form, og pensl med olie.','Bag i 30–35 min, til den er gylden. Server med yoghurt.'],
+'Zeljanica med spinat':['Tænd ovnen på 200 °C. Tø spinaten op, pres vandet ud, og rør den med smuldret feta og æg.','Læg 2–3 filoplader oven på hinanden med lidt olie imellem.','Fordel en stribe fyld langs den ene kant, og rul til en pølse.','Sno pølserne til en spiral i en smurt form, og pensl med olie.','Bag i 30–35 min, til den er gylden. Server med yoghurt.'],
+'Rugbrød':['Kog æggene 8–9 min, køl dem af, og skær dem i skiver.','Skær tomat og agurk i skiver.','Smør rugbrødet, og sæt pålægget frem: leverpostej, skinke, æg, tomat og agurk.','Pynt med karse, og lad alle smøre selv.'],
+'Byg selv sandwich/bagel':['Skær bagels igennem, og rist dem let.','Skær tomat og agurk i skiver, og skyl salaten.','Sæt flødeost, skinke, ost og grønt frem.','Lad alle bygge deres egen sandwich.'],
+'Toast':['Smør brødet tyndt med smør på ydersiden.','Læg skinke og ost mellem to skiver.','Rist toastene i et toastjern eller på en pande ved middel varme, til de er gyldne og osten smelter.','Server med ketchup.'],
+'Cevapi':['Bland okse- og grisekød med 2 fed revet hvidløg, 1 tsk paprika, 1½ tsk salt og lidt peber. Ælt farsen godt.','Form små aflange pølser, ca. 8 cm lange.','Bag pommes frites i ovnen efter anvisningen.','Steg cevapi på en varm pande eller grill 8–10 min, til de er gennemstegte.','Server i lune pitabrød med finthakket løg, ajvar og creme fraiche.'],
+'Carbonara':['Kog spaghettien efter anvisningen i godt saltet vand.','Steg baconen sprød på en pande uden fedtstof.','Pisk æg og revet parmesan sammen med rigeligt peber.','Gem 1 dl pastavand, hæld pastaen fra, og vend den straks i panden med bacon (af varmen).','Vend æggeblandingen i med lidt pastavand, til saucen er cremet – den må ikke koge. Server med ekstra parmesan.'],
+'Maffe':['Skær kyllingen i stykker, løg i tern, og skræl og skær søde kartofler og gulerødder i stykker.','Brun kyllingen i lidt olie i en gryde, og tag den op. Svits løget med lidt chili og ingefær.','Rør tomatpuré, hakkede tomater, peanutbutter og ca. 5 dl vand sammen i gryden.','Kom kylling, søde kartofler og gulerødder i, og lad det simre under låg i 30 min.','Kog risene, smag gryden til med salt, og server.'],
+'Pasta med kødboller':['Bland oksekødet med æg, rasp, revet parmesan, 1 tsk salt og peber, og rul små kødboller.','Brun kødbollerne i lidt olie, og tag dem op.','Svits hakket løg og hvidløg, tilsæt hakkede tomater, og lad det simre 10 min.','Kom kødbollerne i saucen, og lad dem simre 10 min mere.','Kog spaghettien, og server med kødboller, sauce og parmesan.'],
+'Spaghetti all’amatriciana':['Kog spaghettien efter anvisningen.','Steg baconen på en pande, til fedtet smelter, og tilsæt hakket løg og lidt chili.','Tilsæt hakkede tomater, og lad saucen simre 10 min.','Vend spaghettien i saucen med lidt pastavand, og server med revet parmesan.'],
+'Spaghetti alla puttanesca':['Kog spaghettien efter anvisningen.','Svits hakket hvidløg og lidt chili i olivenolie.','Tilsæt hakkede tomater, oliven og kapers, og lad saucen simre 10 min.','Vend spaghettien i saucen med lidt pastavand, og smag til med peber.'],
+'Trofie al pesto genovese':['Skræl kartoflerne, og skær dem i små tern.','Kog pasta og kartofler sammen i godt saltet vand efter pastaens anvisning.','Gem 1 dl pastavand, og hæld fra.','Vend pesto og lidt pastavand i, og server med revet parmesan og tomater ved siden af.'],
+'Pasta alla Norma':['Skær auberginerne i tern, og steg dem gyldne i rigeligt olivenolie.','Tilsæt hakket hvidløg og hakkede tomater, og lad saucen simre 15 min. Smag til med salt.','Kog pastaen efter anvisningen.','Vend pastaen i saucen, og top med mozzarella i stykker og frisk basilikum.'],
+'Cacio e pepe':['Kog spaghettien i lidt mindre vand end normalt, så pastavandet bliver stivelsesholdigt.','Rist 2 tsk groftknust peber på en tør pande, og tilsæt 1 dl pastavand.','Vend spaghettien i panden af varmen.','Drys parmesanen i lidt ad gangen, og vend med mere pastavand, til saucen er cremet. Server straks.'],
+'Aglio, olio e peperoncino':['Kog spaghettien efter anvisningen.','Skær hvidløget i tynde skiver, og varm det forsigtigt i rigeligt olivenolie med chili, til det lige bliver gyldent.','Vend spaghettien i olien med lidt pastavand.','Drys med hakket persille, og smag til med salt.'],
+'One pot pasta med bacon og spinat':['Steg baconen i en stor gryde, og tilsæt hakket hvidløg.','Tilsæt pasta, hakkede tomater, bouillon og ca. 7 dl vand. Bring i kog.','Lad det simre under låg ca. 12 min, og rør ofte, til pastaen er mør og væden næsten væk.','Rør fløde og spinat i, og varm igennem.','Smag til med salt og peber, og server med parmesan.'],
+'One pot cajun pasta med kylling':['Skær kyllingen i tern og peberfrugten i strimler. Vend kyllingen i 1–2 spsk cajunkrydderi.','Brun kyllingen i lidt olie i en stor gryde, og tilsæt peberfrugt og hakket hvidløg.','Tilsæt pasta, hakkede tomater, bouillon og ca. 7 dl vand. Bring i kog.','Lad det simre under låg ca. 12 min, og rør jævnligt, til pastaen er mør.','Rør fløde og revet ost i, og smag til med salt og evt. mere cajunkrydderi.'],
+'One pot cheeseburger-pasta':['Brun oksekødet med hakket løg i en stor gryde. Krydr med salt, peber og 1 tsk paprika.','Rør 1 spsk sennep og 2 spsk ketchup i, og tilsæt pasta, hakkede tomater, bouillon og ca. 7 dl vand.','Lad det simre under låg ca. 12 min, og rør jævnligt, til pastaen er mør.','Rør fløde og revet ost i, til det er cremet.','Server evt. med syltede agurker i tern på toppen – som en burger.'],
+'One pot pasta med kødboller':['Rør oksekødet med æg, rasp, halvdelen af parmesanen, salt og peber, og rul små kødboller.','Brun kødbollerne i lidt olie i en stor gryde, og tilsæt hakket hvidløg og lidt oregano.','Tilsæt pasta, hakkede tomater, bouillon og ca. 7 dl vand. Bring i kog.','Lad det simre under låg ca. 12–14 min, og rør forsigtigt, til pastaen er mør.','Smag til med salt og peber, og drys med resten af parmesanen.'],
+'One pot pasta primavera':['Del broccolien i små buketter, og skær peberfrugten i tern.','Svits hakket hvidløg i olivenolie i en stor gryde, og tilsæt pasta, bouillon og ca. 8 dl vand. Bring i kog.','Lad det simre under låg ca. 8 min, tilsæt broccoli, peberfrugt og ærter, og kog 4 min mere.','Rør fløde, revet citronskal, lidt citronsaft og parmesan i.','Smag til med salt og peber.'],
+'Fish ’n’ chips':['Bag pommes frites i ovnen efter anvisningen.','Rør en dej af ca. 2 dl mel, 2 dl kold danskvand eller øl og 1 tsk salt.','Dup torsken tør, vend den i lidt mel og derefter i dejen.','Steg fisken i et par cm olie ved ca. 180 °C, til den er gylden – ca. 4 min.','Kog ærterne, og server med citron og remoulade.'],
+'Hotdogs':['Varm pølserne i vand lige under kogepunktet i 5–8 min.','Varm pølsebrødene i ovnen et par minutter.','Sæt ristede løg, syltede agurker, ketchup, sennep og remoulade frem.','Byg hotdogs ved bordet.'],
+'Ramen':['Kog bouillon med ca. 1,5 liter vand og skiver af porre. Smag til med sojasauce og lidt ingefær.','Kog æggene 6½ min, køl dem af i koldt vand, og pil dem.','Steg kyllingen i skiver og svampene på en pande.','Kog nudlerne efter anvisningen, og fordel dem i skåle.','Hæld den varme bouillon over, og top med kylling, svampe, majs, halve æg og forårsløg.'],
+'Butter chicken':['Skær kyllingen i tern, og vend den evt. i lidt af yoghurten.','Brun kyllingen i lidt olie på en pande.','Tilsæt butter chicken-saucen, og lad det simre 15 min.','Kog risene, og varm naanbrødene i ovnen.','Server med en klat yoghurt på toppen.'],
+'Grill':['Tænd grillen i god tid, så den er varm.','Kog kartoflerne, og lav kartoffelsalat med creme fraiche, salt og peber, når de er kølet af.','Krydr koteletterne, og grill dem 4–5 min på hver side. Grill pølserne 8–10 min.','Lav en salat af salat og tomater.','Server med flute.'],
+'Rissalat':['Kog risene, og lad dem køle af.','Steg kyllingen i tern, og lad den køle lidt.','Kog ærterne kort, og skær peberfrugt og agurk i små tern.','Rør yoghurt med 1 tsk karry, salt og peber til dressing.','Vend det hele sammen, og server lunt eller koldt.'],
+'Gyoza i fad':['Tænd ovnen på 200 °C, og kog risene.','Fordel wokgrøntsagerne i et ovnfast fad, og læg gyozaerne ovenpå.','Bland 1 dl sojasauce, 1 dl vand, hakket hvidløg og lidt sesamolie, og hæld det over.','Bag i ca. 20–25 min, til gyozaerne er gyldne og sprøde i toppen.','Server med ris.'],
+'Bagt gnocchi med tomat og mozzarella':['Tænd ovnen på 220 °C.','Svits hakket hvidløg i olivenolie, tilsæt hakkede tomater, og lad det simre 5 min. Smag til med salt.','Vend gnocchien i saucen (de skal ikke koges først), og hæld det i et ovnfast fad.','Top med mozzarella i stykker, og bag i ca. 20 min, til osten er gylden.','Drys med frisk basilikum.'],
+'Gnocchi i cremet svampesauce':['Steg gnocchien gylden i lidt olie på en pande, og tag den op.','Steg svampene i skiver med hakket hvidløg og lidt timian.','Hæld fløden på, og lad saucen koge lidt ind.','Vend gnocchien i, og drys med revet parmesan og peber.'],
+'Gnocchi i cremet tomatsauce':['Kog gnocchien efter anvisningen, eller steg den gylden på en pande.','Svits hakket hvidløg, tilsæt hakkede tomater, og lad det simre 5 min.','Rør fløde og spinat i, og varm igennem, til spinaten falder sammen.','Vend gnocchien i, og drys med revet parmesan.'],
+'Gnocchi med pesto og cherrytomater':['Steg gnocchien gylden i lidt olivenolie på en pande.','Tilsæt halverede tomater, og steg 2 min mere.','Vend pestoen i af varmen.','Drys med revet parmesan, og server straks.'],
+'Svamperisotto':['Varm bouillon med ca. 1,2 liter vand i en gryde.','Svits hakket løg i smør, tilsæt risottorisen, og rist den 1 min. Hæld evt. et glas hvidvin ved.','Tilsæt en grydeske bouillon ad gangen, og rør, til den er optaget. Fortsæt ca. 18 min, til risene er cremede, men har bid.','Steg svampene gyldne på en pande imens.','Rør parmesan, en klat smør og svampene i, og smag til med salt og peber.'],
+'Tomatrisotto med mozzarella':['Varm bouillon med ca. 1 liter vand.','Svits hakket løg og hvidløg i olivenolie, tilsæt risen, og rist den 1 min.','Tilsæt de hakkede tomater, og derefter bouillon lidt ad gangen under omrøring i ca. 18 min.','Rør parmesan i, og smag til med salt og peber.','Top med mozzarella i stykker og frisk basilikum.'],
+'Citronrisotto med kylling':['Skær kyllingen i tern, og steg den gylden og gennemstegt. Tag den op.','Varm bouillon med ca. 1,2 liter vand. Svits hakket løg i smør, tilsæt risen, og rist den 1 min.','Tilsæt bouillon lidt ad gangen under omrøring i ca. 18 min.','Rør revet skal og saft af 1 citron, parmesan og en klat smør i.','Vend kyllingen i, og smag til med salt, peber og mere citron.'],
+'Safranrisotto':['Varm bouillon med ca. 1,2 liter vand, og rør en knivspids safran i.','Svits hakket løg i smør, tilsæt risen, og rist den 1 min. Hæld evt. et glas hvidvin ved.','Tilsæt safranbouillon lidt ad gangen under omrøring i ca. 18 min.','Rør parmesan og en god klat smør i til sidst, og smag til med salt.','Lad risottoen hvile 2 min under låg før servering.'],
+'Ærterisotto med bacon':['Steg baconen sprød, og tag den op.','Varm bouillon med ca. 1,2 liter vand. Svits hakket løg i baconfedtet, tilsæt risen, og rist den 1 min.','Tilsæt bouillon lidt ad gangen under omrøring i ca. 15 min.','Tilsæt ærterne, og kog 3 min mere.','Rør parmesan og en klat smør i, og drys bacon over.'],
+'Hel kylling':['Tænd ovnen på 200 °C.','Gnid kyllingen med smør, salt og peber, og fyld den med citron i både.','Læg kartofler og gulerødder i stykker om kyllingen i et fad, og vend dem i lidt olie og salt.','Steg kyllingen ca. 1 time og 15 min, til saften er klar, når du stikker i låret.','Lad den hvile 10 min, og server med salat.'],
+'Tapas':['Kog kartoflerne i tern, og steg dem sprøde i olivenolie – patatas bravas. Krydr med paprika og salt.','Lav en tortilla: steg tynde kartoffelskiver bløde, hæld 6 piskede æg over, og bag den færdig ved lav varme.','Skær chorizo, serrano og manchego i skiver.','Skær flute i skiver, og rist dem med olivenolie og hvidløg.','Sæt det hele frem med oliven og tomater.'],
+'Shepherd’s pie':['Kog kartoflerne, og mos dem med mælk og smør. Smag til med salt.','Brun oksekødet, og tilsæt hakket løg og gulerødder i tern.','Rør tomatpuré, bouillon og ca. 2 dl vand i, og lad det simre 15 min. Tilsæt ærterne til sidst.','Tænd ovnen på 200 °C. Kom kødet i et fad, og fordel mosen ovenpå.','Bag i ca. 25 min, til toppen er gylden.'],
+'Torsk med sennepssauce':['Kog kartofler og broccoli.','Krydr torsken med salt og peber, og pocher den i let simrende saltet vand i 6–8 min – eller steg den i smør.','Lav sauce: smelt smørret, rør 1 spsk mel i, pisk fløden i, og kog op. Rør 2–3 spsk grov sennep i, og smag til.','Server fisken med sennepssauce, kartofler og broccoli.'],
+'Bagt torsk med citron, spidskål og ris':['Tænd ovnen på 200 °C, og kog risene.','Læg torsken i et smurt fad, krydr med salt og peber, og læg citronskiver og små klatter smør ovenpå.','Bag fisken 12–15 min, til den lige er gennemstegt.','Snit spidskålen fint, og steg den kort i lidt smør, så den stadig er sprød.','Server fisken med ris, spidskål og fiskesky fra fadet.'],
+'Torsk med persillesovs og kartofler':['Kog kartofler og gulerødder.','Pocher torsken i let simrende saltet vand i 6–8 min.','Lav persillesovs: smelt smørret, rør 2 spsk mel i, og pisk mælken i lidt ad gangen. Kog op og smag til med salt.','Rør rigeligt hakket persille i sovsen.','Server fisken med kartofler, gulerødder og persillesovs.'],
+'Fiskepakker med torsk og grønt':['Tænd ovnen på 200 °C, og kog kartoflerne.','Skær gulerødder og porre i tynde strimler.','Læg grønt og et stykke torsk på hvert sit stykke bagepapir, krydr med salt, peber og dild, og læg citronskiver og en klat smør ovenpå.','Fold papiret til lukkede pakker, og bag dem 15–18 min.','Server pakkerne direkte på tallerkenen med kartofler.'],
+'Fisketacos med torsk':['Skær torsken i stykker, vend dem i lidt mel krydret med paprika, spidskommen og salt.','Steg fisken sprød i lidt olie 2–3 min på hver side.','Snit spidskål og salat fint, og rør creme fraiche med lidt citronsaft og salt.','Varm tortillas på en tør pande.','Fyld tortillas med fisk, kål, majs og dressing, og server med citronbåde.'],
+'Honning- og hvidløgsglaseret laks':['Kog risene og broccolien.','Rør 3 spsk honning, 3 spsk sojasauce og revet hvidløg sammen.','Steg laksen med skindsiden nedad 4 min, vend den, og hæld glasuren på.','Lad glasuren koge ind 1–2 min, mens du øser den over laksen.','Server med ris og broccoli.'],
+'Nudelret':['Kog nudlerne efter anvisningen.','Steg kyllingen i strimler ved høj varme, og tag den op.','Steg wokgrøntsagerne 3 min, skub dem til side, og rør æggene sammen i panden.','Rør 2 spsk peanutbutter med 3 spsk sojasauce og lidt vand, og vend nudler, kylling og sauce i.','Server med lime.'],
+'Kylling i sennepssauce':['Kog kartoflerne og broccolien.','Krydr kyllingebrysterne med salt og peber, og steg dem gyldne på begge sider.','Hæld fløden på, og rør 2 spsk dijonsennep i.','Lad det simre under låg 10–12 min, til kyllingen er gennemstegt.','Smag saucen til, og server med kartofler og broccoli.'],
+'Marry me chicken':['Kog pastaen efter anvisningen.','Steg kyllingen gylden på begge sider, og tag den op.','Svits hakket hvidløg og soltørrede tomater, tilsæt fløde, lidt oregano og chili.','Kom kyllingen tilbage, og lad det simre 10 min. Rør spinat og parmesan i til sidst.','Server med pasta.'],
+'Wienerschnitzel':['Bank kødet tyndt, og krydr med salt og peber.','Vend schnitzlerne i mel, sammenpisket æg og til sidst rasp.','Steg dem i rigeligt smør ved middel varme 2–3 min på hver side, til de er gyldne.','Kog kartofler og ærter imens.','Server med citronskive, kapers og brunet smør.']
+};
+
+function ingLines(d,v){const f=st.pers/4,out=[];
+ for(const [k,q0] of Object.entries(ing(d,v))){const x=I[k];if(!x)continue;const [n,u,pk]=x,q=q0*f,nl=n.toLowerCase();
+  if(u==='g')out.push(`${amt(Math.round(q/25)*25||q,'g')} ${nl}`);else if(u==='l'||u==='ml')out.push(`${amt(q,u)} ${nl}`);
+  else if(u==='stk'){const c=Math.max(1,Math.ceil(q-.15));out.push(pk>1?`${c} ${nl.replace(/^(\w)/,m=>m)}`:`${c} ${nl}`)}else out.push(`${Math.max(1,Math.ceil(q-.15))} ${u} ${nl}`)}
+ return out}
+function openRecipe(id,vi){const d=DD(id);if(!d)return;if(d.waste){openWaste();return}const v=d.v?d.v[vi||0]:null,name=v&&d.v.length>1?v.n:d.n;
+ const t=take(d,v),links=recipe(d,v).filter(r=>!r.inapp),al=dishAl(d,v);let body='';
+ if(t)body=`<p>Det her er en takeaway-aften – bestil eller hent til ${st.pers} pers. (ca. ${kr(t*st.pers/4)}).</p>`;
+ else if(d.own){const lines=String(st.dishes.find(u=>u.id===d.id)?.ing||'').split('\n').map(l=>l.trim()).filter(Boolean),steps=(st.dishes.find(u=>u.id===d.id)||{}).steps||[];
+  body=`<h4>Det skal du bruge${d.pp?` (til ${d.pp} pers.)`:''}</h4><ul>${lines.map(l=>`<li>${esc(l)}</li>`).join('')||'<li>Ingen ingredienser gemt</li>'}</ul>`+(steps.length?`<h4>Sådan gør du</h4><ol>${steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:`<p class="hint">Fremgangsmåden er ikke gemt for denne ret${d.link?' – se den i den originale opskrift nedenfor':''}.</p>`)}
+ else{const steps=RCP[v&&RCP[v.n]?v.n:d.n]||[];const b=basis(d,v);
+  body=`<h4>Det skal du bruge (${st.pers} pers.)</h4><ul>${ingLines(d,v).map(l=>`<li>${esc(l)}</li>`).join('')}${b?`<li>${esc(b)}</li>`:''}<li>Salt og peber</li></ul>`+(steps.length?`<h4>Sådan gør du</h4><ol>${steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:'')}
+ $('modalc').innerHTML=`<h3>${esc(name)}</h3><p class="mute">⏱ ${tmTxt(tmOf(d,v))} · ${st.pers} pers.${al.length?` · indeholder ${al.map(a=>ALG[a].toLowerCase()).join(', ')}`:''}</p>${body}${links.length?`<p class="mlinks">${links.map(r=>`<a href="${esc(r.u)}" target="_blank" rel="noopener">${esc(r.t.startsWith('Find')||r.t.startsWith('Søg')?r.t:'Original opskrift på '+r.t)} ↗</a>`).join('')}</p>`:''}${d.own||t?'':`<p class="hint">Opskriften er appens egen udgave. Mængderne passer til indkøbslisten.</p>`}`;
+ $('modal').hidden=false;$('modalx').focus()}
+/* vælg selv en ret til en dag */
+let pickDay=null;
+function openPicker(day){pickDay=day;
+ $('modalc').innerHTML=`<h3>Vælg ret</h3><div class="pdays" id="pdays"></div><input id="pq" type="search" placeholder="Søg efter en ret …" aria-label="Søg efter en ret" autocomplete="off"><div class="plist" id="plist"></div>`;
+ renderPicker();$('modal').hidden=false;setTimeout(()=>$('pq').focus(),50)}
+function renderPicker(){const wd=wasteDay();
+ $('pdays').innerHTML=days().map((n,j)=>j===wd?'':`<button type="button" class="algb${pickDay===j?' on':''}" data-pday="${j}">${n.slice(0,3)}</button>`).join('');
+ const q=($('pq')?$('pq').value:'').toLowerCase().trim();
+ const list=ALL.filter(d=>safeV(d).length&&(!q||d.n.toLowerCase().includes(q)||(d.v||[]).some(v=>v.n.toLowerCase().includes(q))||d.g.some(g=>TYPE[g].toLowerCase().includes(q))));
+ $('plist').innerHTML=list.map(d=>{const sub=q&&d.v?d.v.find(v=>v.n.toLowerCase().includes(q)):null;return `<button type="button" class="pitem" data-pick="${esc(d.id)}"${sub?` data-pv="${d.v.indexOf(sub)}"`:''}><span class="pth">${art(d,sub?d.v.indexOf(sub):0)}</span><span><b>${esc(sub?sub.n:d.n)}</b><small>⏱ ${tmTxt(tmOf(d,sub||(d.v?d.v[0]:null)))} · ${d.g.map(g=>TYPE[g]).join(' · ')||'Egen ret'}</small></span></button>`}).join('')||'<p class="mute">Ingen retter matcher.</p>';
+ if(pickDay==null)$('plist').insertAdjacentHTML('afterbegin','<p class="hint" style="margin:0 0 6px">Vælg først en dag ovenfor.</p>')}
+function pick(id,pv){if(pickDay==null){const h=document.querySelector('#plist .hint');if(h)h.style.color='var(--hot)';return}
+ const d=DD(id);let sv=variantsFor(d,pickDay);if(!sv.length)sv=safeV(d);const vi=pv!=null&&sv.includes(+pv)?+pv:(d.v?sv[0]:0);
+ st.plan[pickDay]={id,v:vi,lock:true};save();$('modal').hidden=true;renderDays(pickDay);renderShop();showReel(id,vi,DAYS[pickDay]);msg(`${d.n} er sat på ${DAYS[pickDay].toLowerCase()} og låst.`);goTab('uge')}
 /* ---------- ugekort ---------- */
 const star=(id,cls='')=>`<button class="star${st.fav.includes(id)?' on':''} ${cls}" data-fav="${esc(id)}" aria-pressed="${st.fav.includes(id)}" aria-label="Favorit">${st.fav.includes(id)?'★':'☆'}</button>`;
 const recA=(r,inner,cls='')=>r.inapp?`<a class="${cls}" href="#opskrift" data-wasteopen="1">${inner}</a>`:`<a class="${cls}" href="${esc(r.u)}" target="_blank" rel="noopener">${inner}</a>`;
@@ -980,12 +1200,12 @@ function renderDays(popDay){
  $('days').innerHTML=days().map((dn,j)=>{
   if(j===wd){const r=active().some(Boolean)?wasteRecipe():null;return `<article class="dc waste"><h3 class="dh">${dn}<span>Madspildsdag</span></h3><div class="artw"><a class="art" href="#opskrift" data-wasteopen="1">${art(WASTE,0)}</a></div><div class="bd"><div class="nm">${r?esc(r.t):'Rester fra ugen'}</div>${r?`<div class="tmr">⏱ ${r.tid}</div>`:''}<div class="tag">Ingen nye indkøb – brug det, der er tilbage</div><div class="act"><button data-wasteopen="1" class="on">Læs opskrift</button></div></div></article>`}
   const p=st.plan[j];
-  if(!p)return `<article class="dc"><h3 class="dh">${dn}</h3><div class="artw"><div class="art"></div></div><div class="bd"><div class="empty">Ikke trukket endnu</div></div></article>`;
+  if(!p)return `<article class="dc"><h3 class="dh">${dn}${isEasy(j)?'<span class="easy">Nem dag</span>':''}</h3><div class="artw"><div class="art"></div></div><div class="bd"><div class="empty">Ikke valgt endnu</div><div class="act"><button data-pickday="${j}">Vælg ret</button></div></div></article>`;
   const d=DD(p.id),v=vOf(d,p),t=take(d,v),rs=recipe(d,v),al=dishAl(d,v);
-  const main=rs[0];
-  return `<article class="dc${p.lock?' lock':''}${popDay===j?' pop':''}"><h3 class="dh">${dn}${isEasy(j)?'<span class="easy">Nem dag</span>':''}${p.lock?'<span>Låst</span>':''}</h3><div class="artw">${main?recA(main,art(d,p.v),'art'):`<div class="art">${art(d,p.v)}</div>`}${star(d.id,'onart')}</div><div class="bd"><div class="nm">${main?recA(main,esc(d.n),'nml'):esc(d.n)}</div><div class="tmr">⏱ ${tmTxt(tmOf(d,v))}</div>${d.v&&variantsFor(d,j).length>1?`<button class="chip" data-var="${j}" aria-label="Skift variant, nu ${v.n}">${v.n} ↻</button>`:''}<div class="tag">${d.g.map(g=>TYPE[g]).join(' · ')||(d.own?'Egen ret':'')}${t?` · takeaway ca. ${kr(t*st.pers/4)}`:''}</div>${al.length?`<div class="algt">Indeholder: ${al.map(a=>ALG[a].toLowerCase()).join(', ')}</div>`:''}${rs.length?`<div class="recs">${rs.map(r=>recA(r,`${esc(r.t)} ↗`,'rec')).join('')}</div>`:''}<div class="act"><button data-re="${j}">Ny ret</button><button data-lock="${j}" class="${p.lock?'on':''}" aria-pressed="${!!p.lock}">${p.lock?'Låst':'Lås'}</button></div></div></article>`}).join('');
- setBusy();
+  return `<article class="dc${p.lock?' lock':''}${popDay===j?' pop':''}"><h3 class="dh">${dn}${isEasy(j)?'<span class="easy">Nem dag</span>':''}${p.lock?'<span>Låst</span>':''}</h3><div class="artw"><button type="button" class="art" data-open="${j}" aria-label="Se opskrift på ${esc(d.n)}">${art(d,p.v)}</button>${star(d.id,'onart')}</div><div class="bd"><div class="nm"><button type="button" class="nml" data-open="${j}">${esc(d.n)}</button></div><div class="tmr">⏱ ${tmTxt(tmOf(d,v))}</div>${d.v&&variantsFor(d,j).length>1?`<button class="chip" data-var="${j}" aria-label="Skift variant, nu ${v.n}">${v.n} ↻</button>`:''}<div class="tag">${d.g.map(g=>TYPE[g]).join(' · ')||(d.own?'Egen ret':'')}${t?` · takeaway ca. ${kr(t*st.pers/4)}`:''}</div>${al.length?`<div class="algt">Indeholder: ${al.map(a=>ALG[a].toLowerCase()).join(', ')}</div>`:''}<button type="button" class="rec" data-open="${j}">Se opskrift</button><div class="act"><button data-re="${j}">Ny</button><button data-pickday="${j}">Vælg</button><button data-lock="${j}" class="${p.lock?'on':''}" aria-pressed="${!!p.lock}">${p.lock?'Låst':'Lås'}</button></div></div></article>`}).join('');
+ setBusy();renderMini();
 }
+function renderMini(){const el=$('miniw');if(!el)return;const wd=wasteDay();const rows=days().map((dn,j)=>{if(j===wd)return `<button type="button" class="mrow" data-wasteopen="1"><b>${dn.slice(0,3)}</b><span>Madspildsdag</span><small></small></button>`;const p=st.plan[j];if(!p)return '';const d=DD(p.id),v=vOf(d,p);return `<button type="button" class="mrow" data-mopen="${j}"><b>${dn.slice(0,3)}</b><span>${esc(v&&d.v.length>1?v.n:d.n)}</span><small>${tmTxt(tmOf(d,v))}</small></button>`}).join('');el.innerHTML=rows?`<h3>Ugens retter</h3>${rows}`:''}
 
 /* ---------- indkøb ---------- */
 function calc(raw){
@@ -1114,13 +1334,13 @@ $('addf').addEventListener('submit',e=>{e.preventDefault();const n=$('an').value
 /* ---------- pulje ---------- */
 function renderPool(){
  const on=ALL.filter(d=>!st.off.includes(d.id)).length,blocked=ALL.filter(d=>!safeV(d).length).length;
- $('grid').innerHTML=ALL.map(d=>{const bl=!safeV(d).length;return `<div class="pc${st.off.includes(d.id)?' off':''}${d.own?' mine':''}${bl?' blocked':''}"><button class="pcb" data-pool="${esc(d.id)}" aria-pressed="${!st.off.includes(d.id)}"><div class="a">${art(d,0)}</div><span>${esc(d.n)}<small class="pt">${bl?'Fravalgt pga. allergi':`⏱ ${d.v?tmTxt(Math.min(...d.v.map(v=>tmOf(d,v))))+(new Set(d.v.map(v=>tmOf(d,v))).size>1?'+':''):tmTxt(tmOf(d,null))} · `+(d.g.map(g=>TYPE[g]).join(' · ')||'Egen ret')}</small></span></button>${star(d.id,'onart')}${d.own?`<div class="pce"><button data-edit="${esc(d.id)}">Ret</button><button data-delu="${esc(d.id)}">Slet</button></div>`:''}</div>`}).join('');
+ $('grid').innerHTML=ALL.map(d=>{const bl=!safeV(d).length;return `<div class="pc${st.off.includes(d.id)?' off':''}${d.own?' mine':''}${bl?' blocked':''}"><button class="pcb" data-pool="${esc(d.id)}" aria-pressed="${!st.off.includes(d.id)}"><div class="a">${art(d,0)}</div><span>${esc(d.n)}<small class="pt">${bl?'Fravalgt pga. allergi':`⏱ ${d.v?tmTxt(Math.min(...d.v.map(v=>tmOf(d,v))))+(new Set(d.v.map(v=>tmOf(d,v))).size>1?'+':''):tmTxt(tmOf(d,null))} · `+(d.g.map(g=>TYPE[g]).join(' · ')||'Egen ret')}</small></span></button>${star(d.id,'onart')}<div class="pce"><button data-toweek="${esc(d.id)}">+ Uge</button><button data-recipe="${esc(d.id)}">Opskrift</button>${d.own?`<button data-edit="${esc(d.id)}">Ret</button><button data-delu="${esc(d.id)}">Slet</button>`:''}</div></div>`}).join('');filterPool();
  $('cnt').textContent=`${on} af ${ALL.length} retter med · ${st.fav.length} favoritter${blocked?` · ${blocked} fravalgt pga. allergi`:''}`;
  syncTop();
 }
 
 /* ---------- formular til egne retter: indsæt et link, resten udledes af opskriften ---------- */
-let editId=null,imgData='',ppData=4,tmData=0,nameData='';
+let editId=null,imgData='',ppData=4,tmData=0,nameData='',stepsData=[];
 function autoTypes(title,items){const t=String(title).toLowerCase(),k=new Set(items.map(x=>x.key)),g=[];let f='';
  const add=x=>{if(!g.includes(x)&&g.length<3)g.push(x)};
  if(/pizza|burger|hotdog|nugget|pommes/.test(t))add('fastfood');
@@ -1145,8 +1365,8 @@ function preview(){const n=curName()||'Ny ret';const it=parseIng($('fing').value
  $('fmeta').innerHTML=curName()?`<b>${esc(n)}</b><br>${tmData?'⏱ '+tmTxt(tmData)+' · ':''}${g.map(x=>TYPE[x]).join(' · ')||'Egen ret'}${ppData?` · ${ppData} pers.`:''}`:'<span class="mute">Indsæt et link og tryk "Hent", så finder appen navn, tid og indkøb.</span>';
  $('fparse').innerHTML=it.length?`Indkøb fundet: ${it.map(x=>`<span class="${x.key?'ok':'new'}">${esc(x.n)}</span>`).join(' ')}${it.bas.length?` · tjek at I har: ${it.bas.map(esc).join(', ')}`:''}`:'';
  $('fingw').hidden=!$('fing').value.trim();$('fsave').disabled=!curName()}
-function resetForm(){editId=null;imgData='';ppData=4;tmData=0;nameData='';$('dishf').reset();$('fnw').hidden=true;$('fsave').textContent='Tilføj retten';$('fcancel').hidden=true;$('fimpmsg').textContent='';preview()}
-function fillForm(u){editId=u.id;imgData=u.img||'';ppData=+u.pp||4;tmData=+u.tm||0;nameData=u.n;$('fn').value=u.n;$('fnw').hidden=false;$('flink').value=u.link||'';$('fing').value=u.ing||'';
+function resetForm(){editId=null;imgData='';ppData=4;tmData=0;nameData='';stepsData=[];$('dishf').reset();$('fnw').hidden=true;$('fsave').textContent='Tilføj retten';$('fcancel').hidden=true;$('fimpmsg').textContent='';preview()}
+function fillForm(u){editId=u.id;imgData=u.img||'';ppData=+u.pp||4;tmData=+u.tm||0;nameData=u.n;stepsData=u.steps||[];$('fn').value=u.n;$('fnw').hidden=false;$('flink').value=u.link||'';$('fing').value=u.ing||'';
  $('fsave').textContent='Gem ændringer';$('fcancel').hidden=false;preview();$('dishf').scrollIntoView({block:'start',behavior:reduced?'auto':'smooth'})}
 $('fn').addEventListener('input',preview);$('fing').addEventListener('input',preview);
 $('fimg').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{const W=320,H=240,cv=document.createElement('canvas');cv.width=W;cv.height=H;const s=Math.max(W/im.width,H/im.height),w=im.width*s,h=im.height*s;cv.getContext('2d').drawImage(im,(W-w)/2,(H-h)/2,w,h);imgData=cv.toDataURL('image/jpeg',.8);preview()};im.onerror=()=>msg('Billedet kunne ikke læses.');im.src=rd.result};rd.readAsDataURL(f)});
@@ -1154,6 +1374,7 @@ $('fimgrm').addEventListener('click',()=>{imgData='';$('fimg').value='';preview(
 $('fcancel').addEventListener('click',resetForm);
 const parseTime=txt=>{const t=String(txt).toLowerCase().replace(/\s+/g,' ');const grab=re=>{const m=t.match(re);if(!m)return 0;const s=m[1];let min=0;const h=s.match(/(\d+(?:[.,]\d+)?)\s*(t\b|time|timer|hour|hours|hrs?)/);const mm=s.match(/(\d+)\s*(min|minutter|minutes|mins?)/);if(h)min+=parseFloat(h[1].replace(',','.'))*60;if(mm)min+=+mm[1];return Math.round(min)};
  return grab(/(?:tid i alt|samlet tid|total tid|total time|i alt)\s*:?\s*((?:\d+(?:[.,]\d+)?\s*(?:t\b|timer?|hours?|hrs?|min\w*)\s*(?:og\s*)?){1,2})/)||grab(/(?:arbejdstid|tilberedningstid|tilberedning|prep time|cook time)\s*:?\s*((?:\d+(?:[.,]\d+)?\s*(?:t\b|timer?|hours?|hrs?|min\w*)\s*(?:og\s*)?){1,2})/)};
+function extractSteps(lines,from){const out=[];for(let i=from;i<lines.length&&out.length<14;i++){const l=lines[i];if(/^(tips|tip|relaterede|kommentar|del opskriften|se også|flere opskrifter|nyhedsbrev|læs også|du vil måske|om opskriften|noter)/i.test(l))break;if(l.length>25&&l.length<600&&!/cookie|samtykke|abonn/i.test(l))out.push(l.replace(/\s+/g,' '))}return out}
 function extractRecipe(txt){
  const title=(txt.match(/^Title:\s*(.+)$/m)||[])[1]||'';
  const body=txt.split(/Markdown Content:/)[1]||txt;
@@ -1161,10 +1382,11 @@ function extractRecipe(txt){
  let s=lines.findIndex(l=>/^ingrediens(er)?\b|^du skal bruge|^ingredients/i.test(l));if(s<0)s=lines.findIndex(l=>/ingrediens/i.test(l));
  const pp=+((body.match(/(\d+)\s*(pers|personer|portioner)/i)||[])[1]||4);const tm=parseTime(body.slice(0,4000));
  const clean=title.replace(/\s*[|–-]\s*(Valdemarsro|Gourministeriet|Arla|Mummum).*$/i,'').trim();
- if(s<0)return {title:clean,ing:[],pp,tm};
+ const fs=lines.findIndex((l,i)=>i>s&&/^(fremgangsmåde|sådan gør du|tilberedning|instruktioner|metode|method|instructions|sådan laver du)/i.test(l));const steps=fs>0?extractSteps(lines,fs+1):[];
+ if(s<0)return {title:clean,ing:[],pp,tm,steps};
  const out=[];for(let i=s+1;i<lines.length&&out.length<40;i++){const l=lines[i];if(/^(fremgangsmåde|sådan gør du|tilberedning|fremgang|instruktioner|metode|method|instructions|sådan laver du)/i.test(l))break;if(!l||l.length>90)continue;if(/^\d+\s*(min|timer?)\b/i.test(l))continue;
   if(/^[\d½¼¾]/.test(l)||matchItem(l.split(',')[0])||BASISW.test(l.toLowerCase()))out.push(l)}
- return {title:clean,ing:out,pp:Math.max(1,Math.min(12,pp)),tm}}
+ return {title:clean,ing:out,pp:Math.max(1,Math.min(12,pp)),tm,steps}}
 async function wpRecipe(link){try{const u=new URL(link);const slug=u.pathname.split('/').filter(Boolean).pop();if(!slug)return null;
  const r=await fetch(u.origin+'/wp-json/wp/v2/posts?slug='+encodeURIComponent(slug)+'&_fields=title,content');if(!r.ok)return null;const js=await r.json();if(!js[0])return null;
  const d=new DOMParser().parseFromString(js[0].content.rendered,'text/html');const t=new DOMParser().parseFromString(js[0].title.rendered,'text/html').body.textContent;
@@ -1172,13 +1394,14 @@ async function wpRecipe(link){try{const u=new URL(link);const slug=u.pathname.sp
  const sv=d.querySelector('[class*=servings]');const pp=+((sv&&sv.textContent.match(/\d+/))||[4])[0];
  const tt=d.querySelector('[class*=total_time],[class*=total-time]');let tm=tt?parseTime('i alt '+tt.textContent):0;if(!tm)tm=parseTime(d.body.textContent.slice(0,6000));
  if(!li.length){const txt='Title: '+t+'\nMarkdown Content:\n'+[...d.querySelectorAll('h1,h2,h3,h4,p,li')].map(x=>x.textContent.trim()).join('\n');const r2=extractRecipe(txt);r2.tm=r2.tm||tm;return r2}
- return {title:t,ing:li.filter(l=>l.length<90),pp:Math.max(1,Math.min(12,pp||4)),tm}}catch(e){return null}}
+ const steps=[...d.querySelectorAll('[class*=instruction] li, li[class*=instruction], [class*=instruction-text]')].map(x=>x.textContent.replace(/\s+/g,' ').trim()).filter(x=>x.length>15);
+ return {title:t,ing:li.filter(l=>l.length<90),pp:Math.max(1,Math.min(12,pp||4)),tm,steps:[...new Set(steps)].slice(0,14)}}catch(e){return null}}
 $('fimp').addEventListener('click',async()=>{let link=$('flink').value.trim();const m=$('fimpmsg');if(!link){m.textContent='Indsæt først et link til en opskrift.';$('flink').focus();return}if(!/^https?:\/\//i.test(link))link='https://'+link;
  const b=$('fimp');b.disabled=true;b.classList.add('think');m.textContent='Tænker … læser opskriften og finder navn, tid og indkøb.';
  try{let rec=await wpRecipe(link);if(!rec||!rec.ing.length){const r=await fetch('https://r.jina.ai/'+link);if(!r.ok)throw new Error('http');const txt=await r.text();if(/^Title:\s*Just a moment/m.test(txt)&&!rec)throw new Error('blocked');rec=extractRecipe(txt)}
   if(rec.title){nameData=rec.title;if(!editId)$('fn').value=rec.title.slice(0,60)}
-  tmData=rec.tm||tmData;ppData=rec.pp||4;
-  if(rec.ing.length){$('fing').value=rec.ing.join('\n');m.textContent=`Fandt ${rec.ing.length} ingredienser${rec.tm?` og en tid på ${tmTxt(rec.tm)}`:''}. Tryk "Tilføj retten" – eller ret indkøbet til først.`}
+  tmData=rec.tm||tmData;ppData=rec.pp||4;stepsData=rec.steps||[];
+  if(rec.ing.length){$('fing').value=rec.ing.join('\n');m.textContent=`Fandt ${rec.ing.length} ingredienser${rec.steps&&rec.steps.length?`, ${rec.steps.length} trin`:''}${rec.tm?` og en tid på ${tmTxt(rec.tm)}`:''}. Tryk "Tilføj retten" – eller ret indkøbet til først.`}
   else{m.textContent='Fandt opskriften, men ikke en ingrediensliste. Skriv indkøbet selv nedenfor.';$('fingw').hidden=false}
   if(!rec.title)$('fnw').hidden=false;
   preview()}
@@ -1188,7 +1411,7 @@ $('fmanual').addEventListener('click',()=>{$('fnw').hidden=false;$('fingw').hidd
 $('dishf').addEventListener('submit',e=>{e.preventDefault();const n=curName();if(!n){$('fimpmsg').textContent='Hent opskriften først – eller skriv selv et navn.';return}
  const it=parseIng($('fing').value);const {g,f}=autoTypes(n+' '+$('flink').value,it);
  let link=$('flink').value.trim();if(link&&!/^https?:\/\//i.test(link))link='https://'+link;
- const u={id:editId||'u:'+Date.now().toString(36),n,g,f,img:imgData,link,ing:$('fing').value,pp:ppData,tm:tmData||0};
+ const u={id:editId||'u:'+Date.now().toString(36),n,g,f,img:imgData,link,ing:$('fing').value,pp:ppData,tm:tmData||0,steps:stepsData};
  const i=st.dishes.findIndex(x=>x.id===u.id);if(i>=0)st.dishes[i]=u;else st.dishes.push(u);
  rebuildAll();save();renderPool();renderDays();renderShop();$('fmsg').textContent=editId?`"${n}" er gemt.`:`"${n}" er lagt i tromlen.`;resetForm()});
 
@@ -1213,10 +1436,15 @@ $('easym').addEventListener('change',e=>{st.easyMax=+e.target.value;save();syncT
 $('algs').addEventListener('click',e=>{const b=e.target.closest('[data-alg]');if(!b)return;const a=b.dataset.alg;st.allergy=st.allergy.includes(a)?st.allergy.filter(x=>x!==a):[...st.allergy,a];save();renderPool();renderDays();const bad=active().filter(p=>p&&dishAl(DD(p.id),vOf(DD(p.id),p)).some(x=>st.allergy.includes(x))).length;msg(bad?`${bad} af ugens retter indeholder noget fra allergilisten. Tryk "Ny ret" på dem eller træk igen.`:'')});
 document.addEventListener('click',e=>{const w=e.target.closest('[data-wasteopen]');if(w){e.preventDefault();openWaste();return}const b=e.target.closest('[data-fav]');if(!b)return;e.stopPropagation();e.preventDefault();const id=b.dataset.fav;st.fav=st.fav.includes(id)?st.fav.filter(x=>x!==id):[...st.fav,id];save();renderDays();renderPool()},true);
 $('modalx').addEventListener('click',()=>{$('modal').hidden=true});
+$('modalc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.pday!=null){pickDay=+b.dataset.pday;renderPicker()}else if(b.dataset.pick)pick(b.dataset.pick,b.dataset.pv)});
+$('modalc').addEventListener('input',e=>{if(e.target.id==='pq')renderPicker()});
 $('modal').addEventListener('click',e=>{if(e.target.id==='modal')$('modal').hidden=true});
 addEventListener('keydown',e=>{if(e.key==='Escape')$('modal').hidden=true});
+$('miniw').addEventListener('click',e=>{const b=e.target.closest('[data-mopen]');if(!b)return;const p=st.plan[+b.dataset.mopen];if(p)openRecipe(p.id,p.v)});
 $('days').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||busy)return;
- if(b.dataset.re)redraw(+b.dataset.re);
+ if(b.dataset.open!=null){const p=st.plan[+b.dataset.open];if(p)openRecipe(p.id,p.v)}
+ else if(b.dataset.pickday!=null)openPicker(+b.dataset.pickday);
+ else if(b.dataset.re)redraw(+b.dataset.re);
  else if(b.dataset.lock){const p=st.plan[+b.dataset.lock];p.lock=!p.lock;save();renderDays()}
  else if(b.dataset.var){const j=+b.dataset.var,p=st.plan[j],d=DD(p.id),sv=variantsFor(d,j).length?variantsFor(d,j):safeV(d);const i=sv.indexOf(p.v||0);p.v=sv[(i+1)%sv.length];showReel(p.id,p.v,DAYS[j]);save();renderDays();renderShop()}});
 $('list').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;st.done=e.target.checked?[...st.done,k]:st.done.filter(x=>x!==k);save();renderShop(true)});
@@ -1232,7 +1460,11 @@ $('clr').addEventListener('click',()=>{st.done=[];save();renderShop(true)});
 $('copy').addEventListener('click',async()=>{const b=$('copy');try{await navigator.clipboard.writeText(listText());b.textContent='Kopieret'}catch(e){b.textContent='Kunne ikke kopiere'}setTimeout(()=>b.textContent='Kopiér liste',1800)});
 $('bars').addEventListener('click',e=>{const b=e.target.closest('[data-ch]');if(!b)return;openCh=openCh===b.dataset.ch?null:b.dataset.ch;renderShop(true)});
 $('offr').addEventListener('click',()=>{OFF.cache={};loadOffers(true)});
+function filterPool(){const q=($('gq')&&$('gq').value||'').toLowerCase().trim();document.querySelectorAll('#grid .pc').forEach(el=>{el.hidden=!!q&&!el.innerText.toLowerCase().includes(q)})}
+$('gq').addEventListener('input',filterPool);
 $('grid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.toweek){const dd=DD(d.toweek);openPicker(null);$('pq').value=dd.n;renderPicker();return}
+ if(d.recipe){openRecipe(d.recipe,DD(d.recipe).v?safeV(DD(d.recipe))[0]||0:0);return}
  if(d.pool){st.off=st.off.includes(d.pool)?st.off.filter(x=>x!==d.pool):[...st.off,d.pool]}
  else if(d.edit){const u=st.dishes.find(x=>x.id===d.edit);if(u)fillForm(u);return}
  else if(d.delu){const u=st.dishes.find(x=>x.id===d.delu);if(!u)return;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Sikker?';setTimeout(()=>{b.dataset.sure='';b.textContent='Slet'},3000);return}
@@ -1245,7 +1477,7 @@ $('fee').addEventListener('input',()=>{const v=parseFloat(String($('fee').value)
 
 /* ---------- faner på telefon ---------- */
 const TABS=['tombola','uge','liste','pris','retter','indstillinger'];
-function showTab(t,scroll=true){if(!TABS.includes(t))t='tombola';document.body.classList.add('tabbed');TABS.forEach(x=>document.body.classList.toggle('t-'+x,x===t));document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.t===t));if(scroll&&matchMedia('(max-width:600px)').matches)scrollTo(0,0)}
+function showTab(t,scroll=true){if(!TABS.includes(t))t='tombola';document.body.classList.add('tabbed');TABS.forEach(x=>document.body.classList.toggle('t-'+x,x===t));document.querySelectorAll('#tabs a,.top a[data-t]').forEach(a=>a.classList.toggle('on',a.dataset.t===t));if(scroll&&matchMedia('(max-width:600px)').matches)scrollTo(0,0)}
 addEventListener('hashchange',()=>{if(location.hash==='#opskrift')return;showTab(location.hash.slice(1))});
 showTab(location.hash.slice(1),false);
 function goTab(t){if(matchMedia('(max-width:600px)').matches){if(location.hash!=='#'+t)location.hash=t;else showTab(t)}}
