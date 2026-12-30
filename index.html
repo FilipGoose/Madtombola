@@ -97,7 +97,7 @@ small,.mute{color:var(--mute)}
   </div>
   <div class="machine" id="machine">
    <div class="bulbs"></div>
-   <div class="win" id="reel"><div id="reelart"></div><div class="lab"><div class="day" id="reelday">Klar til træk</div><div class="nm" id="reelnm">Hvad skal vi have?</div><div class="vr" id="reelvr"></div><div class="recs" id="reelrec"></div></div></div>
+   <div class="win" id="reel"><div class="day rday" id="reelday">Klar til træk</div><div id="reelart"></div><div class="lab"><div class="nm" id="reelnm">Hvad skal vi have?</div><div class="vr" id="reelvr"></div><div class="recs" id="reelrec"></div></div></div>
   </div>
  </div>
 </section>
@@ -423,6 +423,8 @@ button{border-radius:12px;font-size:15px}
 .win svg{aspect-ratio:4/3;height:auto}
 .win .lab{position:static;background:none;text-align:left;padding:10px 14px}
 .win .recs{justify-content:flex-start}
+.win .rday{grid-column:1/-1;padding:10px 14px 2px;font-size:18px;font-family:"Bowlby One",Impact,sans-serif;font-weight:400;color:var(--tom);text-align:left}
+.win #reelart{padding-left:8px}
 .win .rec{background:none;border:0;padding:0;min-height:32px;color:var(--tom);font-weight:800;font-size:14px;text-decoration:underline;text-underline-offset:3px}
 .win .nm{font-size:clamp(20px,2.6vw,28px)}
 /* ugekort: mindre billede, mere info */
@@ -469,7 +471,9 @@ button{border-radius:12px;font-size:15px}
  .win .nm{font-size:20px}
  .win .vr{font-size:13px}
  .big{min-height:52px}
- .pers{flex:1 1 calc(50% - 5px)}
+ .pers{flex:1 1 0;padding:4px 4px 4px 10px;justify-content:space-between;font-size:14px}
+ .pers button{width:34px;min-height:38px}
+ .pers output{min-width:1.5ch}
  .fav{flex:1 1 100%}
  .dc{display:grid;grid-template-columns:96px minmax(0,1fr);border-radius:14px}
  .dh{grid-column:1/-1;font-size:20px;padding:10px 12px 8px}
