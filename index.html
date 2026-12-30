@@ -32,7 +32,7 @@ small,.mute{color:var(--mute)}
 </head>
 <body>
 <header class="top"><div class="wrap topi"><a class="brand" href="#tombola" data-t="tombola">Madtombola</a><nav class="topn" aria-label="Sektioner">
- <a class="dsk" href="#tombola" data-t="tombola">Tombola</a><a class="dsk" href="#uge" data-t="uge">Ugeplan</a><a class="dsk" href="#liste" data-t="liste">Indkøb</a><a class="dsk" href="#pris" data-t="pris">Pris</a>
+<a class="dsk" href="#tombola" data-t="tombola"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/></svg><span>Tombola</span></a><a class="dsk" href="#uge" data-t="uge"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>Ugeplan</span></a><a class="dsk" href="#liste" data-t="liste"><svg viewBox="0 0 24 24"><path d="M9 7h11M9 12h11M9 17h11"/><circle cx="5" cy="7" r="1"/><circle cx="5" cy="12" r="1"/><circle cx="5" cy="17" r="1"/></svg><span>Indkøb</span></a><a class="dsk" href="#pris" data-t="pris"><svg viewBox="0 0 24 24"><path d="M5 19V11M12 19V5M19 19v-6"/></svg><span>Pris</span></a>
  <a href="#retter" data-t="retter" class="ti"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg><span>Retter</span></a><a href="#indstillinger" data-t="indstillinger" class="ti"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg><span>Indstillinger</span></a></nav></div></header>
 
 <style>
@@ -487,6 +487,36 @@ button{border-radius:12px;font-size:15px}
  .dc .act button{min-height:40px;font-size:14px}
  .tag,.algt{font-size:12.5px}
 }
+</style>
+
+<style>
+/* ---- én fane ad gangen på større skærme ---- */
+@media(min-width:601px){
+ body.tabbed #tombola,body.tabbed #uge,body.tabbed #retter,body.tabbed #indstillinger,body.tabbed #indkob{display:none}
+ body.t-tombola #tombola,body.t-uge #uge,body.t-retter #retter,body.t-indstillinger #indstillinger{display:block}
+ body.t-liste #indkob,body.t-pris #indkob{display:grid}
+ .wk{display:block}
+ .hero{border-bottom:0}
+ .week,.shop,.pool,.setsec{padding-top:28px}
+}
+/* ---- PC: menu i venstre side ---- */
+@media(min-width:901px){
+ body{padding-left:224px}
+ .top{position:fixed;top:0;bottom:0;left:0;width:224px;border-bottom:0;border-right:1px solid var(--line);background:#1a1918;backdrop-filter:none}
+ .top .wrap{max-width:none;padding:22px 12px;margin:0}
+ .topi{flex-direction:column;align-items:stretch;justify-content:flex-start;gap:20px;min-height:0}
+ .brand{padding:0 12px;font-size:22px}
+ .topn{flex-direction:column;align-items:stretch;gap:2px}
+ .topn a{min-height:46px;padding:0 12px;font-size:15px;gap:12px;justify-content:flex-start}
+ .topn a svg{width:20px;height:20px}
+ .topn .ti{order:1}
+ .topn .dsk{order:0}
+ .topn a[data-t=retter]{margin-top:14px;border-top:1px solid var(--line);border-radius:0 0 10px 10px;padding-top:2px}
+ .hero{padding:32px 0}
+ .hero .wrap{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:start}
+ .hero h1{font-size:40px}
+}
+@media(min-width:1300px){.days{grid-template-columns:repeat(7,minmax(0,1fr))}}
 </style>
 <div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-label="Opskrift"><div class="mbox"><button type="button" id="modalx" aria-label="Luk">×</button><div id="modalc"></div></div></div>
 <nav class="tabs" id="tabs" aria-label="Sektioner">
@@ -1481,7 +1511,7 @@ $('fee').addEventListener('input',()=>{const v=parseFloat(String($('fee').value)
 
 /* ---------- faner på telefon ---------- */
 const TABS=['tombola','uge','liste','pris','retter','indstillinger'];
-function showTab(t,scroll=true){if(!TABS.includes(t))t='tombola';document.body.classList.add('tabbed');TABS.forEach(x=>document.body.classList.toggle('t-'+x,x===t));document.querySelectorAll('#tabs a,.top a[data-t]').forEach(a=>a.classList.toggle('on',a.dataset.t===t));if(scroll&&matchMedia('(max-width:600px)').matches)scrollTo(0,0)}
+function showTab(t,scroll=true){if(!TABS.includes(t))t='tombola';document.body.classList.add('tabbed');TABS.forEach(x=>document.body.classList.toggle('t-'+x,x===t));document.querySelectorAll('#tabs a,.top a[data-t]').forEach(a=>a.classList.toggle('on',a.dataset.t===t));if(scroll)scrollTo(0,0)}
 addEventListener('hashchange',()=>{if(location.hash==='#opskrift')return;showTab(location.hash.slice(1))});
 showTab(location.hash.slice(1),false);
 function goTab(t){if(matchMedia('(max-width:600px)').matches){if(location.hash!=='#'+t)location.hash=t;else showTab(t)}}
